@@ -8,6 +8,8 @@ const TRANSITION_MS = 2500;
 const TILE_SIZE = 10;
 const BOTTOM_DISSOLVE_RATIO = 0.27; // Bottom 22% dissolves to alpha 0 in pixels
 
+const ANCHOR_X = 0.22; // 0 = far left, 0.22 = slightly left of center, 0.5 = center
+
 function coverImage(
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement,
@@ -17,14 +19,12 @@ function coverImage(
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
   const drawWidth = image.naturalWidth * scale;
   const drawHeight = image.naturalHeight * scale;
-  ctx.drawImage(
-    image,
-    (width - drawWidth) / 2,
-    (height - drawHeight) / 2,
-    drawWidth,
-    drawHeight
-  );
+  const overflowX = width - drawWidth; // negative when wider than canvas
+  const offsetX = overflowX * ANCHOR_X;
+  const offsetY = (height - drawHeight) / 2;
+  ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
 }
+
 
 function hash2D(col: number, row: number) {
   let h = (col * 374761393 + row * 668265263 + col * row * 144269) >>> 0;
