@@ -1,216 +1,232 @@
 "use client";
 
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { Press_Start_2P } from "next/font/google";
 
-const stats = [
+const pixelFont = Press_Start_2P({
+  subsets: ["latin"],
+  weight: "400",
+});
+
+interface StatItem {
+  id: string;
+  slot: string;
+  title: string;
+  value: string;
+  status: string;
+  level: number;
+  color: string;
+  perks: string[];
+}
+
+const STATS: StatItem[] = [
   {
     id: "STAT-01",
-    title: "Engine Compatibility",
+    slot: "01",
+    title: "Engine",
     value: "Unity & C#",
     status: "ACTIVE",
     level: 95,
-    perks: [
-      "Modular Architecture Design",
-      "DOTS / ECS Optimization",
-      "Custom Shader Graph & VFX"
-    ]
+    color: "#ffd166",
+    perks: ["Modular Architecture", "DOTS / ECS", "Shader Graph & VFX"],
   },
   {
     id: "STAT-02",
-    title: "Gameplay Focus",
-    value: "Stealth & Action AI",
+    slot: "02",
+    title: "Gameplay",
+    value: "Stealth AI",
     status: "OPTIMIZED",
     level: 90,
-    perks: [
-      "Complex Finite State Machines",
-      "Sensor Line-of-Sight Tracing",
-      "Noise Distraction Mechanics"
-    ]
+    color: "#ff7a6b",
+    perks: ["FSM State Machines", "Line-of-Sight", "Noise Distraction"],
   },
   {
     id: "STAT-03",
-    title: "Operational Role",
-    value: "Lead Systems Dev",
+    slot: "03",
+    title: "Role",
+    value: "Systems Dev",
     status: "ONLINE",
     level: 100,
-    perks: [
-      "Rapid Prototype Iteration",
-      "Multiplatform Deployment",
-      "Code Refactoring & Clean Architecture"
-    ]
+    color: "#f6efe2",
+    perks: ["Rapid Prototypes", "Multiplatform", "Clean Architecture"],
   },
   {
     id: "STAT-04",
-    title: "Telemetry / Records",
+    slot: "04",
+    title: "Records",
     value: "5+ Shipped",
     status: "DEPLOYED",
     level: 85,
-    perks: [
-      "WebGL Performance Tuning",
-      "Itch.io & Steam Pipelines",
-      "Memory Profiling & GC Management"
-    ]
+    color: "#ff9f68",
+    perks: ["WebGL Tuning", "Itch & Steam", "GC Profiling"],
   },
 ];
 
-// Helper to render ticking segment progress bar
-function SegmentedBar({ level, active }: { level: number; active: boolean }) {
-  const segments = 10;
-  const activeSegments = Math.round((level / 100) * segments);
+// Stepped 8-bit border using stacked solid pixel shadows
+const PIXEL_FRAME_STYLE: React.CSSProperties = {
+  boxShadow:
+    "0 -4px 0 0 #3a3456, 0 4px 0 0 #3a3456, -4px 0 0 0 #3a3456, 4px 0 0 0 #3a3456, 8px 8px 0 0 #090811",
+};
+
+function PixelBlocks({ level, color, animate }: { level: number; color: string; animate: boolean }) {
+  const total = 10;
+  const filled = Math.round((level / 100) * total);
 
   return (
-    <div className="flex gap-1 w-full mt-2">
-      {Array.from({ length: segments }).map((_, idx) => (
-        <div
-          key={idx}
-          className={`h-2 flex-grow transition-all duration-300 ${
-            idx < activeSegments
-              ? active
-                ? "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.7)]"
-                : "bg-cyan-500/70"
-              : "bg-zinc-900 border border-zinc-800"
-          }`}
-        />
-      ))}
+    <div className="grid grid-cols-10 gap-[3px]" aria-hidden="true">
+      {Array.from({ length: total }).map((_, i) => {
+        const lit = animate && i < filled;
+        return (
+          <span
+            key={i}
+            className="h-3 border border-[#090811]"
+            style={{
+              backgroundColor: lit ? color : "#12101d",
+              boxShadow: lit ? "inset -2px -2px 0 rgba(0,0,0,0.35)" : "none",
+            }}
+          />
+        );
+      })}
     </div>
   );
 }
 
-// Ticking number component
-function TickerNumber({ target }: { target: number }) {
+function PixelTicker({ target, trigger }: { target: number; trigger: boolean }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    let start = 0;
-    const duration = 1000;
-    const increment = target / (duration / 16);
-    
-    const handle = setInterval(() => {
-      start += increment;
-      if (start >= target) {
-        setCount(target);
-        clearInterval(handle);
+    if (!trigger) return;
+    let raf = 0;
+    const start = performance.now();
+    const duration = 600;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const stepped = Math.floor(p * 10) / 10;
+      setCount(Math.round(stepped * target));
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
       } else {
-        setCount(Math.floor(start));
+        setCount(target);
       }
-    }, 16);
+    };
 
-    return () => clearInterval(handle);
-  }, [target]);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, trigger]);
 
-  return <span>{count}%</span>;
+  return <span>{String(count).padStart(2, "0")}%</span>;
 }
 
 export default function Stats() {
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-20 text-white font-sans">
-      
-      {/* Section HUD Header */}
-      <div className="mb-12 border-l-2 border-cyan-400 pl-4">
-        <p className="text-cyan-400 font-mono text-xs uppercase tracking-[0.3em] flex items-center gap-2">
-          <span className="inline-block w-2 h-2 bg-cyan-400 animate-pulse" />
-          // DIAGNOSTICS_REPORT //
-        </p>
-        <h2 className="text-3xl md:text-5xl font-black mt-2 tracking-tight text-white uppercase drop-shadow-[0_0_12px_rgba(34,211,238,0.2)]">
-          Character Sheet / Core Attributes
-        </h2>
+    <section
+      ref={sectionRef}
+      className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20 text-[#f6efe2] font-mono"
+      style={{ imageRendering: "pixelated" }}
+    >
+      {/* Pixel Header */}
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-4">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
+            // DIAGNOSTICS_REPORT //
+          </p>
+          <h2 className={`${pixelFont.className} text-xl sm:text-3xl uppercase tracking-[0.06em] text-[#f6efe2] mt-2`}>
+            Core Attributes
+          </h2>
+        </div>
+        <div className="text-[11px] uppercase tracking-[0.22em] text-[#b8b0cc]">
+          1UP · <span className="text-[#ff7a6b] font-black">GRID 1X4</span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => {
-          const isHovered = hoveredCard === stat.id;
-          return (
-            <motion.div
-              key={stat.id}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              onMouseEnter={() => setHoveredCard(stat.id)}
-              onMouseLeave={() => setHoveredCard(null)}
-              className="relative group bg-zinc-950/95 border border-cyan-500/25 p-6 shadow-[0_0_20px_rgba(34,211,238,0.03)] hover:shadow-[0_0_30px_rgba(34,211,238,0.25)] hover:border-cyan-400 transition-all duration-300 overflow-hidden min-h-[300px] flex flex-col justify-between"
-              style={{
-                clipPath:
-                  "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))",
-              }}
-            >
-              {/* Top Accent line */}
-              <div className="absolute top-0 left-0 right-4 h-[2px] bg-gradient-to-r from-cyan-400 via-teal-300 to-transparent" />
+      {/* 1x4 Horizontal Row on Desktop */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-7 pt-2">
+        {STATS.map((stat, idx) => (
+          <motion.div
+            key={stat.id}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.25, delay: idx * 0.05 }}
+            style={PIXEL_FRAME_STYLE}
+            className="group relative bg-[#151324] p-4 flex flex-col justify-between min-h-[290px] transition-transform duration-150 hover:-translate-y-1"
+          >
+            {/* Solid Pixel Top Strip */}
+            <div
+              className="h-2 w-full mb-3 border-b-2 border-[#090811]"
+              style={{ backgroundColor: stat.color }}
+            />
 
-              {/* Corner Symbols */}
-              <span className="absolute top-1.5 left-1.5 text-[8px] font-mono text-cyan-500/40 pointer-events-none">┌</span>
-              <span className="absolute top-1.5 right-5 text-[8px] font-mono text-cyan-500/40 pointer-events-none">┐</span>
-              <span className="absolute bottom-5 left-1.5 text-[8px] font-mono text-cyan-500/40 pointer-events-none">└</span>
-
-              <div>
-                {/* Header: ID, Status */}
-                <div className="flex items-center justify-between border-b border-zinc-900 pb-3 mb-4 font-mono text-xs">
-                  <span className="text-cyan-400 font-bold tracking-widest">{stat.id}</span>
-                  <span className={`text-[9px] px-2 py-0.5 border rounded-sm font-semibold flex items-center gap-1.5 transition-colors ${
-                    isHovered 
-                      ? "border-cyan-400/80 bg-cyan-950/30 text-cyan-300"
-                      : "border-zinc-800 bg-zinc-900/50 text-zinc-400"
-                  }`}>
-                    <span className="w-1 h-1 rounded-full bg-cyan-400 animate-ping" />
-                    {stat.status}
-                  </span>
-                </div>
-
-                {/* RPG Title & Value */}
-                <div className="space-y-1">
-                  <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-zinc-500">
-                    {stat.title}
-                  </span>
-                  <h3 className="text-xl md:text-2xl font-black text-white group-hover:text-cyan-300 transition-colors drop-shadow-md">
-                    {stat.value}
-                  </h3>
-                </div>
-
-                {/* Hover Passive Unlocked Perks */}
-                <div className="mt-4 space-y-2">
-                  <div className="text-[8px] font-mono text-zinc-500 uppercase tracking-widest">// PASSIVE_PERKS</div>
-                  <ul className="space-y-1.5 font-mono text-[10px]">
-                    {stat.perks.map((perk, pIdx) => (
-                      <li key={pIdx} className="flex items-start gap-1.5 text-zinc-400 group-hover:text-zinc-300 transition-colors">
-                        <span className="text-cyan-400/80 mt-0.5">»</span>
-                        <span>{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <div>
+              {/* ID + Status */}
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] border-b-2 border-[#2a2640] pb-2 mb-3">
+                <span className="font-black" style={{ color: stat.color }}>
+                  [{stat.slot}] {stat.id}
+                </span>
+                <span className="px-1.5 py-0.5 bg-[#0e0c19] border border-[#3a3456] text-[#d8d1e6]">
+                  {stat.status}
+                </span>
               </div>
 
-              {/* Progress Seek bar styled like game XP bar */}
-              <div className="mt-6 pt-3 border-t border-zinc-900/80">
-                <div className="flex justify-between items-center text-[9px] font-mono text-zinc-500 mb-1">
-                  <span>CAPACITY_XP</span>
-                  <span className="text-cyan-400 font-bold font-mono">
-                    <TickingLevel target={stat.level} active={isHovered} />
-                  </span>
-                </div>
-                <SegmentedBar level={stat.level} active={isHovered} />
+              {/* Label + Pixel Font Value */}
+              <div className="text-[10px] uppercase tracking-[0.22em] text-[#9b92b5]">
+                {stat.title}
               </div>
+              <h3
+                className={`${pixelFont.className} text-sm sm:text-[15px] uppercase tracking-[0.04em] mt-2 leading-snug`}
+                style={{ color: stat.color }}
+              >
+                {stat.value}
+              </h3>
 
-              {/* Grid Backdrop Pattern */}
-              <div className="absolute inset-0 bg-[radial-gradient(#22d3ee_1px,transparent_1px)] [background-size:10px_10px] opacity-[0.02] pointer-events-none group-hover:opacity-[0.06] transition-opacity" />
-            </motion.div>
-          );
-        })}
+              {/* Pixel Bullet List */}
+              <ul className="mt-4 space-y-2 text-[11px] text-[#e7e1f2]">
+                {stat.perks.map((perk) => (
+                  <li key={perk} className="flex items-center gap-2">
+                    <span
+                      className="inline-block w-2 h-2 shrink-0"
+                      style={{ backgroundColor: stat.color }}
+                    />
+                    <span className="truncate">{perk}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Bottom Pixel Gauge */}
+            <div className="mt-5 pt-3 border-t-2 border-[#2a2640]">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] mb-1.5 text-[#9b92b5]">
+                <span>PWR</span>
+                <span className="font-black tabular-nums" style={{ color: stat.color }}>
+                  <PixelTicker target={stat.level} trigger={inView} />
+                </span>
+              </div>
+              <PixelBlocks level={stat.level} color={stat.color} animate={inView} />
+            </div>
+          </motion.div>
+        ))}
       </div>
     </section>
   );
-}
-
-// Wrapper to tick level on render
-function TickingLevel({ target, active }: { target: number; active: boolean }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setVisible(true);
-  }, []);
-
-  return visible ? <TickerNumber target={target} /> : <span>0%</span>;
 }

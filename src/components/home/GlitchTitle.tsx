@@ -166,7 +166,7 @@ export default function GlitchTitle({
       </AnimatePresence>
 
       {/* Main Title Block */}
-      <h1 className="relative text-7xl md:text-9xl font-black leading-none tracking-tight">
+      <h1 className="arcade-display relative text-7xl md:text-9xl font-black leading-none tracking-tight">
         {/* FIRST NAME: ANKIT */}
         <span className="relative block">
           {/* Chromatic Aberration Ghost Layer (Masked purely to text glyphs) */}

@@ -103,20 +103,20 @@ export const MAP_SIZE = {
 };
 
 export const ASTEROID_COLORS = [
-  "#a855f7",
-  "#e11d48",
-  "#f59e0b",
-  "#06b6d4",
-  "#84cc16",
+  "#b49a78",
+  "#ff705e",
+  "#f4c95d",
+  "#e8d6b6",
+  "#d88a74",
 ];
 
 export const NODE_COLORS = [
-  "#00f3ff",
-  "#ff0055",
-  "#a855f7",
-  "#3b82f6",
-  "#10b981",
-  "#f59e0b",
+  "#f4c95d",
+  "#ff705e",
+  "#f4c95d",
+  "#e8d6b6",
+  "#d88a74",
+  "#f0a85f",
 ];
 
 export const GAME_CONFIG = {

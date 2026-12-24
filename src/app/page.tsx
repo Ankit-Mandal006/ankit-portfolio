@@ -13,6 +13,10 @@ export default function HomePage() {
       <Hero />
 
       <SectionContainer>
+        <FeaturedProject />
+      </SectionContainer>
+
+      <SectionContainer>
         <About />
       </SectionContainer>
 
@@ -20,9 +24,7 @@ export default function HomePage() {
         <Stats />
       </SectionContainer>
 
-      <SectionContainer>
-        <FeaturedProject />
-      </SectionContainer>
+      
 
       <SectionContainer>
         <Experience />

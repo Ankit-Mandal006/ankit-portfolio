@@ -73,7 +73,7 @@ export default function MeshBackground() {
               0.12 * (1 - dist / 180);
 
             ctx.strokeStyle =
-              `rgba(34,211,238,${opacity})`;
+              `rgba(244,201,93,${opacity})`;
 
             ctx.lineWidth = 1;
 
@@ -93,7 +93,7 @@ export default function MeshBackground() {
 
       for (const p of points) {
         ctx.fillStyle =
-          "rgba(34,211,238,0.35)";
+          "rgba(244,201,93,0.35)";
 
         ctx.beginPath();
         ctx.arc(

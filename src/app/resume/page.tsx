@@ -1,104 +1,183 @@
+import React from "react";
 import Link from "next/link";
+import { Press_Start_2P } from "next/font/google";
+import { Download, ExternalLink, ArrowLeft, FileText } from "lucide-react";
+
+const pixelFont = Press_Start_2P({
+  subsets: ["latin"],
+  weight: "400",
+});
+
+const PIXEL_FRAME_STYLE: React.CSSProperties = {
+  boxShadow:
+    "0 -4px 0 0 #3a3456, 0 4px 0 0 #3a3456, -4px 0 0 0 #3a3456, 4px 0 0 0 #3a3456, 8px 8px 0 0 #090811",
+};
+
+// 1-corner stepped pixel cut (bottom-right notch)
+const PIXEL_BTN_ONE_CUT: React.CSSProperties = {
+  clipPath:
+    "polygon(0% 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 6px) calc(100% - 10px), calc(100% - 6px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px), calc(100% - 12px) 100%, 0% 100%)",
+};
+
+// 2-corner stepped pixel cut (top-left upside notch & bottom-right downside notch)
+const PIXEL_BTN_TWO_CUT: React.CSSProperties = {
+  clipPath:
+    "polygon(12px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 6px) calc(100% - 10px), calc(100% - 6px) calc(100% - 4px), calc(100% - 12px) calc(100% - 4px), calc(100% - 12px) 100%, 0% 100%, 0% 10px, 6px 10px, 6px 4px, 12px 4px)",
+};
 
 export default function ResumePage() {
   const resumeUrl = "/resume.pdf";
 
   return (
-    <main className="min-h-screen max-w-6xl mx-auto px-6 pt-36 pb-24 text-white font-sans">
-      {/* Top Header */}
-      <section className="border-l-2 border-cyan-400 pl-4 md:pl-6">
-        <p className="text-cyan-400 font-mono text-xs uppercase tracking-[0.3em] flex items-center gap-2">
-          <span className="inline-block w-2 h-2 bg-cyan-400 animate-pulse" />
-          // DOCUMENT_VIEWER //
-        </p>
-        <h1 className="text-4xl md:text-6xl font-black mt-3 tracking-tight text-white drop-shadow-[0_0_12px_rgba(34,211,238,0.2)]">
-          Curriculum Vitae
-        </h1>
-        <p className="text-zinc-400 font-mono text-sm mt-3 max-w-2xl">
-          Access telemetry, qualifications, technical proficiency, and project records.
-        </p>
+    <main
+      className="min-h-screen max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-32 md:pt-40 pb-24 text-[#f6efe2] font-mono"
+      style={{ imageRendering: "pixelated" }}
+    >
+      {/* Top Pixel Header */}
+      <section className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-5">
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166] flex items-center gap-2">
+            <span className="inline-block w-2 h-2 bg-[#ffd166]" />
+            // DOCUMENT_VIEWER //
+          </p>
+          <h1
+            className={`${pixelFont.className} text-2xl sm:text-3xl md:text-4xl uppercase tracking-[0.04em] mt-3 text-[#f6efe2] break-words`}
+          >
+            Curriculum Vitae
+          </h1>
+          <p className="text-[#b8b0cc] text-xs sm:text-sm mt-3 max-w-2xl leading-relaxed">
+            Access telemetry, qualifications, technical proficiency, and project records.
+          </p>
+        </div>
+
+        <div className="text-[10px] uppercase tracking-[0.2em] text-[#b8b0cc] border-2 border-[#3a3456] bg-[#151324] px-3 py-1.5 shadow-[4px_4px_0_0_#090811]">
+          <span>DOC: CV</span>
+          <span className="mx-2 text-[#3a3456]">|</span>
+          <span className="text-[#ffd166]">READY</span>
+        </div>
       </section>
 
-      {/* Action Controls & Interactive Buttons */}
-      <div className="mt-8 flex flex-wrap gap-4 font-mono text-xs">
-        {/* Download Button */}
-        <a
-          href={resumeUrl}
-          download="Resume.pdf"
-          className="
-            pointer-events-auto
-            px-6
-            py-3
-            bg-cyan-400
-            text-black
-            font-bold
-            uppercase
-            tracking-wider
-            shadow-[0_0_15px_rgba(34,211,238,0.3)]
-            hover:bg-cyan-300
-            hover:scale-105
-            transition-all
-            duration-200
-            hud-clip-sm
-            flex
-            items-center
-            gap-2
-          "
-        >
-          <span>⬇ DOWNLOAD_PDF</span>
-        </a>
+      {/* Action Controls */}
+      <div className="flex flex-wrap items-center gap-5 text-xs">
+        {/* Download Button (1-cut) */}
+        <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+          <a
+            href={resumeUrl}
+            download="Resume.pdf"
+            style={PIXEL_BTN_ONE_CUT}
+            className="
+              px-6
+              py-3.5
+              bg-[#ffd166]
+              text-[#090811]
+              font-bold
+              uppercase
+              tracking-wider
+              hover:bg-[#ff9f68]
+              transition-colors
+              flex
+              items-center
+              gap-2.5
+            "
+          >
+            <Download className="w-4 h-4" />
+            <span className={`${pixelFont.className} text-[9px]`}>
+              DOWNLOAD_PDF
+            </span>
+          </a>
+        </span>
 
-        {/* View in New Tab Button */}
-        <a
-          href={resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="
-            pointer-events-auto
-            px-6
-            py-3
-            bg-zinc-950/90
-            border
-            border-zinc-700
-            text-zinc-200
-            font-bold
-            uppercase
-            tracking-wider
-            backdrop-blur-md
-            hover:border-cyan-400
-            hover:text-cyan-300
-            hover:scale-105
-            transition-all
-            duration-200
-            hud-clip-sm
-            flex
-            items-center
-            gap-2
-          "
-        >
-          <span>↗ OPEN_FULLSCREEN</span>
-        </a>
+        {/* View in New Tab Button (2-cut) */}
+        <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+          <a
+            href={resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={PIXEL_BTN_TWO_CUT}
+            className="
+              px-6
+              py-3.5
+              bg-[#151324]
+              border-2
+              border-[#3a3456]
+              text-[#f6efe2]
+              font-bold
+              uppercase
+              tracking-wider
+              hover:border-[#ffd166]
+              hover:text-[#ffd166]
+              transition-colors
+              flex
+              items-center
+              gap-2.5
+            "
+          >
+            <ExternalLink className="w-4 h-4" />
+            <span className={`${pixelFont.className} text-[9px]`}>
+              OPEN_FULLSCREEN
+            </span>
+          </a>
+        </span>
       </div>
 
       {/* Embedded PDF View Window */}
-      <section className="mt-10 relative bg-zinc-950 border border-zinc-800 hud-clip group hover:border-cyan-500/40 transition-all">
-        <div className="absolute top-0 left-0 right-4 h-[2px] bg-gradient-to-r from-cyan-400 via-teal-300 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      <section
+        style={PIXEL_FRAME_STYLE}
+        className="mt-10 relative bg-[#151324] p-4 sm:p-6 group transition-transform duration-150"
+      >
+        {/* Solid Pixel Top Accent Bar */}
+        <div className="h-2 w-full mb-4 border-b-2 border-[#090811] bg-[#ffd166]" />
 
-        <div className="flex items-center justify-between p-4 border-b border-zinc-800/80 bg-zinc-900/50">
-          <span className="text-xs font-mono text-cyan-400 tracking-widest">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 border-2 border-[#2a2640] bg-[#0e0c19]">
+          <span className="text-[10px] sm:text-xs text-[#ffd166] tracking-widest flex items-center gap-2">
+            <FileText className="w-4 h-4" />
             // PREVIEW_STREAM: RESUME.PDF
           </span>
-          <span className="text-[10px] font-mono text-zinc-500">[STATUS: READY]</span>
+          <span className="text-[9px] text-[#b8b0cc] border border-[#3a3456] bg-[#151324] px-2 py-0.5">
+            [STATUS: READY]
+          </span>
         </div>
 
-        <div className="w-full h-[800px] bg-zinc-900">
+        <div className="mt-4 w-full h-[800px] bg-[#0e0c19] border-2 border-[#3a3456] overflow-hidden">
           <iframe
             src={`${resumeUrl}#toolbar=0`}
             title="Resume PDF"
-            className="w-full h-full border-none"
+            className="w-full h-full border-0"
           />
         </div>
       </section>
+
+      {/* Return to Base */}
+      <div className="mt-14 flex justify-center">
+        <span className="inline-block filter drop-shadow-[6px_6px_0_#090811] transition-transform duration-150 hover:-translate-y-1">
+          <Link
+            href="/"
+            style={PIXEL_BTN_TWO_CUT}
+            className="
+              group
+              inline-flex
+              items-center
+              gap-3
+              border-2
+              border-[#3a3456]
+              bg-[#151324]
+              px-7
+              py-3.5
+              text-[10px]
+              font-bold
+              uppercase
+              tracking-[0.2em]
+              text-[#ffd166]
+              hover:border-[#ffd166]
+            "
+          >
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-1" />
+            <span className={`${pixelFont.className} text-[9px]`}>
+              RETURN_TO_BASE
+            </span>
+          </Link>
+        </span>
+      </div>
     </main>
   );
 }

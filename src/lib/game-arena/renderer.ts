@@ -37,7 +37,7 @@ export class GameRenderer {
 
   public clear() {
     this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.fillStyle = "#030712";
+    this.ctx.fillStyle = "#171321";
     this.ctx.fillRect(0, 0, this.width, this.height);
   }
 
@@ -66,7 +66,7 @@ export class GameRenderer {
 
     // Constellation lines
     ctx.save();
-    ctx.strokeStyle = "rgba(0, 243, 255, 0.07)";
+    ctx.strokeStyle = "rgba(244, 201, 93, 0.07)";
     ctx.lineWidth = 1;
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
@@ -85,7 +85,7 @@ export class GameRenderer {
     ctx.save();
     stars.forEach((star) => {
       const alpha = Math.abs(Math.sin(time * star.pulseSpeed + star.x)) * 0.7 + 0.2;
-      ctx.fillStyle = `rgba(0, 243, 255, ${alpha})`;
+      ctx.fillStyle = `rgba(244, 201, 93, ${alpha})`;
       ctx.beginPath();
       ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
       ctx.fill();
@@ -96,7 +96,7 @@ export class GameRenderer {
   public drawGrid() {
     const ctx = this.ctx;
     ctx.save();
-    ctx.strokeStyle = "rgba(0, 243, 255, 0.04)";
+    ctx.strokeStyle = "rgba(244, 201, 93, 0.04)";
     ctx.lineWidth = 1;
     ctx.beginPath();
 
@@ -111,9 +111,9 @@ export class GameRenderer {
     }
     ctx.stroke();
 
-    ctx.strokeStyle = "#00f3ff";
+    ctx.strokeStyle = "#f4c95d";
     ctx.lineWidth = 2;
-    ctx.shadowColor = "#00f3ff";
+    ctx.shadowColor = "#f4c95d";
     ctx.shadowBlur = 10;
     ctx.strokeRect(0, 0, MAP_SIZE.width, MAP_SIZE.height);
     ctx.restore();
@@ -132,7 +132,7 @@ export class GameRenderer {
 
       ctx.beginPath();
       ctx.arc(0, 0, node.gravityRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = isPlayerInside ? "rgba(0, 243, 255, 0.45)" : "rgba(0, 243, 255, 0.12)";
+      ctx.strokeStyle = isPlayerInside ? "rgba(244, 201, 93, 0.45)" : "rgba(244, 201, 93, 0.12)";
       ctx.setLineDash([6, 8]);
       ctx.lineWidth = isPlayerInside ? 2 : 1;
       ctx.stroke();
@@ -181,7 +181,7 @@ export class GameRenderer {
       );
       grad.addColorStop(0, "#ffffff");
       grad.addColorStop(0.4, node.color);
-      grad.addColorStop(1, "#030712");
+      grad.addColorStop(1, "#171321");
 
       ctx.beginPath();
       ctx.arc(0, 0, node.radius, 0, Math.PI * 2);
@@ -197,13 +197,13 @@ export class GameRenderer {
       ctx.stroke();
 
       const bSize = node.radius + 14;
-      ctx.strokeStyle = "rgba(0, 243, 255, 0.6)";
+      ctx.strokeStyle = "rgba(244, 201, 93, 0.6)";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-bSize, -bSize, bSize * 2, bSize * 2);
 
       ctx.shadowBlur = 0;
       ctx.font = "bold 11px monospace";
-      ctx.fillStyle = "#00f3ff";
+      ctx.fillStyle = "#f4c95d";
       ctx.textAlign = "center";
       ctx.fillText(node.title.toUpperCase(), 0, -node.radius - 22);
 
@@ -229,8 +229,8 @@ export class GameRenderer {
       ctx.lineTo(-28 - Math.random() * 8, 0);
       ctx.lineTo(-16, 5);
       ctx.closePath();
-      ctx.fillStyle = "#ff0055";
-      ctx.shadowColor = "#ff0055";
+      ctx.fillStyle = "#ff705e";
+      ctx.shadowColor = "#ff705e";
       ctx.shadowBlur = 14;
       ctx.fill();
     }
@@ -246,16 +246,16 @@ export class GameRenderer {
     ctx.closePath();
 
     ctx.fillStyle = "#090d16";
-    ctx.strokeStyle = "#00f3ff";
+    ctx.strokeStyle = "#f4c95d";
     ctx.lineWidth = 2;
-    ctx.shadowColor = "#00f3ff";
+    ctx.shadowColor = "#f4c95d";
     ctx.shadowBlur = 12;
     ctx.fill();
     ctx.stroke();
 
     ctx.beginPath();
     ctx.ellipse(4, 0, 6, 3, 0, 0, Math.PI * 2);
-    ctx.fillStyle = player.isOrbiting ? "#a855f7" : "#00f3ff";
+    ctx.fillStyle = player.isOrbiting ? "#f4c95d" : "#ff705e";
     ctx.fill();
 
     ctx.restore();
@@ -296,8 +296,8 @@ export class GameRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.lineWidth = 3;
-    ctx.strokeStyle = "#ff0055";
-    ctx.shadowColor = "#ff0055";
+    ctx.strokeStyle = "#ff705e";
+    ctx.shadowColor = "#ff705e";
     ctx.shadowBlur = 12;
 
     lasers.forEach((l) => {
@@ -364,27 +364,27 @@ export class GameRenderer {
 
     ctx.fillStyle = "rgba(2, 8, 20, 0.92)";
     ctx.fill();
-    ctx.strokeStyle = "#00f3ff";
+    ctx.strokeStyle = "#f4c95d";
     ctx.lineWidth = 1.5;
-    ctx.shadowColor = "rgba(0, 243, 255, 0.4)";
+    ctx.shadowColor = "rgba(244, 201, 93, 0.4)";
     ctx.shadowBlur = 12;
     ctx.stroke();
     ctx.shadowBlur = 0;
 
     // Corner Brackets (┌, ┐, └)
-    ctx.strokeStyle = "rgba(0, 243, 255, 0.7)";
+    ctx.strokeStyle = "rgba(244, 201, 93, 0.7)";
     ctx.lineWidth = 1;
     ctx.strokeRect(x + 4, y + 4, 8, 8);
 
     // Radar Header
     ctx.font = "bold 9px monospace";
-    ctx.fillStyle = "#00f3ff";
+    ctx.fillStyle = "#f4c95d";
     ctx.fillText("MINIMAP", x + 18, y + 12);
-    ctx.fillStyle = "rgba(0, 243, 255, 0.4)";
+    ctx.fillStyle = "rgba(244, 201, 93, 0.4)";
     ctx.fillText("[ACTIVE]", x + size - 50, y + 12);
 
     // Radar Concentric Range Rings
-    ctx.strokeStyle = "rgba(0, 243, 255, 0.15)";
+    ctx.strokeStyle = "rgba(244, 201, 93, 0.15)";
     ctx.lineWidth = 1;
     [0.3, 0.6, 0.9].forEach((rRatio) => {
       ctx.beginPath();
@@ -408,8 +408,8 @@ export class GameRenderer {
     ctx.translate(cx, cy);
 
     const grad = ctx.createConicGradient(sweepAngle, 0, 0);
-    grad.addColorStop(0, "rgba(0, 243, 255, 0.35)");
-    grad.addColorStop(0.12, "rgba(0, 243, 255, 0.05)");
+    grad.addColorStop(0, "rgba(244, 201, 93, 0.35)");
+    grad.addColorStop(0.12, "rgba(244, 201, 93, 0.05)");
     grad.addColorStop(0.2, "transparent");
     grad.addColorStop(1, "transparent");
 
@@ -432,7 +432,7 @@ export class GameRenderer {
         ctx.arc(mx, my, 3, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(0, 243, 255, 0.4)";
+        ctx.strokeStyle = "rgba(244, 201, 93, 0.4)";
         ctx.strokeRect(mx - 5, my - 5, 10, 10);
       }
     });
@@ -445,7 +445,7 @@ export class GameRenderer {
     ctx.translate(px, py);
     ctx.rotate(player.angle);
     ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "#00f3ff";
+    ctx.shadowColor = "#f4c95d";
     ctx.shadowBlur = 8;
 
     ctx.beginPath();
@@ -459,7 +459,7 @@ export class GameRenderer {
 
     // Bottom Radar Ticks
     ctx.font = "8px monospace";
-    ctx.fillStyle = "rgba(0, 243, 255, 0.5)";
+    ctx.fillStyle = "rgba(244, 201, 93, 0.5)";
     ctx.fillText("0.5", cx - 8, cy + radius * 0.3 + 3);
     ctx.fillText("1.0", cx - 8, cy + radius * 0.6 + 3);
 

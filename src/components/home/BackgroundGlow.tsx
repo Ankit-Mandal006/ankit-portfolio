@@ -33,7 +33,7 @@ export default function BackgroundGlow() {
 
           rounded-full
 
-          bg-blue-500/5
+          bg-amber-500/5
 
           blur-[200px]
 

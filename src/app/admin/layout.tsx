@@ -2,6 +2,11 @@ import { createAdminClient } from "@/lib/supabaseAdmin";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "./actions";
+import { Press_Start_2P, JetBrains_Mono } from "next/font/google";
+
+const pixel = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-pixel" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+
 
 export default async function AdminLayout({
   children,

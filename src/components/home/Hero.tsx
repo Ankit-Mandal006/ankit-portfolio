@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { FolderGit2, Palette, Mail, Terminal, Shield, Cpu, Activity, Gamepad2 } from "lucide-react";
 import GlitchTitle from "@/components/home/GlitchTitle";
+import HeroPixelSlideshow from "@/components/home/HeroPixelSlideshow";
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -104,12 +105,24 @@ export default function Hero() {
   }, [typedBio, isDeleting, currentBioIndex, bootComplete]);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-24 pb-16 overflow-hidden text-white font-sans bg-zinc-950/20">
+    <section className="relative min-h-[112vh] flex items-start justify-center pt-36 md:pt-44 pb-28 overflow-hidden text-white font-sans">
 
       {/* Background Overlay */}
-      <div className="absolute inset-0 opacity-10 bg-[linear-gradient(45deg,rgba(34,211,238,0.05)_1px,transparent_1.5px)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.08),transparent_65%)] pointer-events-none" />
-      <div className="absolute top-40 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-cyan-500/5 blur-3xl pointer-events-none" />
+      <HeroPixelSlideshow />
+      <div
+        className="hero-pixel-tint absolute inset-0 z-[1] pointer-events-none"
+        style={{
+          WebkitMaskImage: "linear-gradient(to bottom, #000 58%, transparent 96%)",
+          maskImage: "linear-gradient(to bottom, #000 58%, transparent 96%)",
+        }}
+      />
+      <div
+        className="hero-center-glow absolute inset-0 z-[2] pointer-events-none"
+        style={{
+          WebkitMaskImage: "linear-gradient(to bottom, #000 58%, transparent 96%)",
+          maskImage: "linear-gradient(to bottom, #000 58%, transparent 96%)",
+        }}
+      />
 
       <AnimatePresence mode="wait">
         {!bootComplete ? (
@@ -117,7 +130,7 @@ export default function Hero() {
             key="boot"
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="w-full max-w-2xl px-6 font-mono text-left"
+            className="relative z-10 w-full max-w-2xl px-6 font-mono text-left mt-12"
           >
             <div className="border border-zinc-800 bg-zinc-950/90 p-6 rounded-md shadow-2xl relative">
               <div className="flex items-center justify-between pb-3 border-b border-zinc-900 mb-4 text-[10px] text-zinc-500">
@@ -150,50 +163,50 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="relative z-10 w-full max-w-5xl text-center px-6 flex flex-col items-center"
+            className="hero-content-panel relative z-10 w-full max-w-4xl text-center px-5 flex flex-col items-center scale-[0.88] md:scale-[0.9] -translate-y-8 md:-translate-y-12 origin-top"
           >
             {/* Corner Markers */}
-            <div className="absolute -inset-10 border border-cyan-500/10 pointer-events-none rounded-2xl hidden md:block">
-              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-cyan-400/40 rounded-tl-lg" />
-              <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-cyan-400/40 rounded-tr-lg" />
-              <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-cyan-400/40 rounded-bl-lg" />
-              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-cyan-400/40 rounded-br-lg" />
+            <div className="absolute -inset-5 border border-cyan-500/10 pointer-events-none rounded-xl hidden md:block">
+              <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-cyan-400/40 rounded-tl-md" />
+              <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-cyan-400/40 rounded-tr-md" />
+              <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-cyan-400/40 rounded-bl-md" />
+              <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-cyan-400/40 rounded-br-md" />
             </div>
 
-            {/* Side telemetry widgets */}
-            <div className="absolute left-[-200px] top-1/4 w-[160px] hidden xl:flex flex-col text-left font-mono space-y-4 pointer-events-none opacity-45 border-l border-zinc-800 pl-4">
+            {/* Side telemetry widgets (pulled closer to the box) */}
+            <div className="absolute left-[-148px] top-[32%] w-[132px] hidden xl:flex flex-col text-left font-mono space-y-2.5 pointer-events-none opacity-45 border-l border-zinc-800 pl-3">
               <div>
-                <span className="block text-[8px] text-zinc-500 uppercase tracking-widest">Hardware Info</span>
-                <span className="text-[10px] text-cyan-400 font-bold flex items-center gap-1">
-                  <Cpu className="w-3.5 h-3.5" /> RTX_ACTIVE
+                <span className="block text-[7px] text-zinc-500 uppercase tracking-widest">Hardware Info</span>
+                <span className="text-[9px] text-cyan-400 font-bold flex items-center gap-1">
+                  <Cpu className="w-3 h-3" /> RTX_ACTIVE
                 </span>
               </div>
               <div>
-                <span className="block text-[8px] text-zinc-500 uppercase tracking-widest">System Load</span>
-                <span className="text-[10px] text-zinc-300">GPU: 48°C • CPU: 22%</span>
+                <span className="block text-[7px] text-zinc-500 uppercase tracking-widest">System Load</span>
+                <span className="text-[9px] text-zinc-300">GPU: 48°C • CPU: 22%</span>
               </div>
-              <div className="space-y-1">
-                <span className="block text-[8px] text-zinc-500 uppercase tracking-widest">Telemetry</span>
-                <div className="flex items-center gap-1.5 text-[9px] text-emerald-400 font-bold">
-                  <Activity className="w-3 h-3 animate-pulse" /> 144 FPS
+              <div className="space-y-0.5">
+                <span className="block text-[7px] text-zinc-500 uppercase tracking-widest">Telemetry</span>
+                <div className="flex items-center gap-1 text-[8px] text-emerald-400 font-bold">
+                  <Activity className="w-2.5 h-2.5 animate-pulse" /> 144 FPS
                 </div>
               </div>
             </div>
 
-            <div className="absolute right-[-200px] top-1/4 w-[160px] hidden xl:flex flex-col text-right font-mono space-y-4 pointer-events-none opacity-45 border-r border-zinc-800 pr-4">
+            <div className="absolute right-[-148px] top-[32%] w-[132px] hidden xl:flex flex-col text-right font-mono space-y-2.5 pointer-events-none opacity-45 border-r border-zinc-800 pr-3">
               <div>
-                <span className="block text-[8px] text-zinc-500 uppercase tracking-widest">Engine Status</span>
-                <span className="text-[10px] text-emerald-400 font-bold flex items-center justify-end gap-1">
-                  UNITY_ONLINE <Shield className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="block text-[7px] text-zinc-500 uppercase tracking-widest">Engine Status</span>
+                <span className="text-[9px] text-emerald-400 font-bold flex items-center justify-end gap-1">
+                  UNITY_ONLINE <Shield className="w-3 h-3 text-emerald-500" />
                 </span>
               </div>
               <div>
-                <span className="block text-[8px] text-zinc-500 uppercase tracking-widest">Memory Pool</span>
-                <span className="text-[10px] text-zinc-300">HEAP_FREE: 92.4%</span>
+                <span className="block text-[7px] text-zinc-500 uppercase tracking-widest">Memory Pool</span>
+                <span className="text-[9px] text-zinc-300">HEAP_FREE: 92.4%</span>
               </div>
               <div>
-                <span className="block text-[8px] text-zinc-500 uppercase tracking-widest">Build Status</span>
-                <span className="text-[10px] text-cyan-400">READY (0 ERRORS)</span>
+                <span className="block text-[7px] text-zinc-500 uppercase tracking-widest">Build Status</span>
+                <span className="text-[9px] text-cyan-400">READY (0 ERRORS)</span>
               </div>
             </div>
 
@@ -202,20 +215,20 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 border border-cyan-500/40 bg-zinc-950/80 backdrop-blur-md mb-6 hud-clip-sm shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:border-cyan-400/80 transition-colors"
+              className="inline-flex items-center gap-2 px-3 py-1 border border-cyan-500/40 bg-zinc-950/80 backdrop-blur-md mb-4 hud-clip-sm shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:border-cyan-400/80 transition-colors"
             >
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-              <span className="font-mono text-[10px] md:text-xs uppercase tracking-[0.3em] text-cyan-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              <span className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.25em] text-cyan-300">
                 // SYS_ROLE :: UNITY_GAME_DEVELOPER //
               </span>
             </motion.div>
 
-            {/* GLITCH TITLE — Clicking opens the Playable Game Arena */}
-            <GlitchTitle onClick={() => window.open('/game-arena', '_blank')} />
+            {/* GLITCH TITLE */}
+            <GlitchTitle onClick={() => window.open("/game-arena", "_blank")} />
 
             {/* Typewritten Bio Tagline */}
-            <div className="h-[80px] md:h-[60px] flex items-center justify-center mt-6">
-              <p className="text-base md:text-xl text-zinc-300 font-mono max-w-3xl leading-relaxed animate-cursor">
+            <div className="h-[56px] md:h-[44px] flex items-center justify-center mt-4">
+              <p className="text-sm md:text-base text-zinc-300 font-mono max-w-2xl leading-relaxed animate-cursor">
                 {typedBio}
               </p>
             </div>
@@ -225,14 +238,13 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="mt-10 flex justify-center gap-4 flex-wrap"
+              className="mt-5 flex justify-center gap-3 flex-wrap"
             >
-              {/* Route to /projects page */}
               <Link
                 href="/projects"
-                className="group flex items-center gap-2 bg-cyan-400 px-8 py-4 font-mono text-xs font-bold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] hover:bg-cyan-300 transition-all duration-300 hover:scale-105 hud-clip-sm"
+                className="group flex items-center gap-2 bg-cyan-400 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] hover:bg-cyan-300 transition-all duration-300 hover:scale-105 hud-clip-sm"
               >
-                <FolderGit2 className="w-4 h-4 text-black" />
+                <FolderGit2 className="w-3.5 h-3.5 text-black" />
                 <span>&gt; EXPLORE_PROJECTS</span>
               </Link>
 
@@ -240,7 +252,7 @@ export default function Hero() {
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 border border-cyan-400/50 bg-zinc-950/80 px-8 py-4 font-mono text-xs font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-md shadow-[0_0_15px_rgba(34,211,238,0.05)] hover:border-cyan-300 hover:bg-zinc-900 transition-all duration-300 hover:scale-105 hud-clip-sm"
+                className="flex items-center gap-2 border border-cyan-400/50 bg-zinc-950/80 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-md shadow-[0_0_15px_rgba(34,211,238,0.05)] hover:border-cyan-300 hover:bg-zinc-900 transition-all duration-300 hover:scale-105 hud-clip-sm"
               >
                 <span>&lt;/&gt; TELEPORT_RESUME</span>
               </a>
@@ -251,7 +263,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="mt-12 flex items-center justify-center gap-3 flex-wrap"
+              className="mt-4 mb-4 pb-2 flex items-center justify-center gap-2.5 flex-wrap"
             >
               {socialLinks.map((social) => {
                 const Icon = social.icon;
@@ -261,9 +273,9 @@ export default function Hero() {
                     href={social.href}
                     target={social.name !== "Email" ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-2.5 px-4 py-2.5 bg-zinc-950/90 border border-cyan-500/30 backdrop-blur-sm text-zinc-400 font-mono text-xs uppercase tracking-wider transition-all duration-300 hover:border-cyan-400 hover:text-cyan-300 hover:-translate-y-0.5 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] hud-clip-sm"
+                    className="group flex items-center gap-2 px-3 py-2 bg-zinc-950/90 border border-cyan-500/30 backdrop-blur-sm text-zinc-400 font-mono text-[11px] uppercase tracking-wider transition-all duration-300 hover:border-cyan-400 hover:text-cyan-300 hover:-translate-y-0.5 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] hud-clip-sm"
                   >
-                    <Icon className="w-4 h-4 text-cyan-400/70 group-hover:text-cyan-300 transition-colors" />
+                    <Icon className="w-3.5 h-3.5 text-cyan-400/70 group-hover:text-cyan-300 transition-colors" />
                     <span>{social.name}</span>
                   </a>
                 );

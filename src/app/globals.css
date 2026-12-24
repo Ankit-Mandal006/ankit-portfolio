@@ -1,6 +1,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/press-start-2p.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 /* ==========================================
    GLOBAL CORE & GAMIFIED THEME
    ========================================== */
@@ -60,6 +68,16 @@ body::after {
   pointer-events: none;
   z-index: -1;
   opacity: 0.7;
+}
+.hero-pixel-tint { background: rgba(15, 12, 20, 0.76) !important; }
+.hero-content-panel {
+  background: rgba(23, 19, 33, 0.48);
+  border: 1px solid rgba(244, 201, 93, 0.3);
+  box-shadow: 0 0 0 6px rgba(13, 10, 20, 0.2);
+  backdrop-filter: blur(2px);
+}
+.hero-center-glow {
+  background: radial-gradient(ellipse at center, rgba(244, 201, 93, 0.13) 0%, rgba(255, 112, 94, 0.06) 34%, transparent 68%);
 }
 
 /* Custom Tactical Scrollbar */
@@ -317,4 +335,198 @@ body::after {
 .report-container table {
   max-width: 100%;
   overflow-x: auto;
+}
+
+/* Arcade inspired details, with pixel lettering reserved for short display copy. */
+:root {
+  --arcade-ink: #171321;
+  --arcade-panel: #211d33;
+  --arcade-panel-raised: #2d2742;
+  --arcade-line: #514866;
+  --arcade-paper: #f5eedc;
+  --arcade-muted: #b7aec4;
+  --arcade-coral: #ff705e;
+  --arcade-mint: #f4c95d;
+  --arcade-amber: #f4c95d;
+}
+
+::selection { background: var(--arcade-amber); color: var(--arcade-ink); text-shadow: none; }
+::-webkit-scrollbar-track { background: var(--arcade-ink); border-color: var(--arcade-line); }
+::-webkit-scrollbar-thumb { background: var(--arcade-panel-raised); border-color: var(--arcade-line); }
+::-webkit-scrollbar-thumb:hover { background: var(--arcade-coral); }
+
+body {
+  background-color: var(--arcade-ink);
+  background-image: radial-gradient(#393149 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+body::before { display: none; }
+body::after {
+  opacity: 0.45;
+  background-image: linear-gradient(rgba(244, 201, 93, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 201, 93, 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Press Start 2P is intentionally limited to headings; paragraph and UI text stay smooth. */
+h1, h2 {
+  font-family: var(--font-press-start), var(--font-geist-mono), monospace;
+  line-height: 1.65;
+  letter-spacing: 0;
+  color: var(--arcade-paper);
+  text-shadow: 3px 3px 0 #0d0a14;
+}
+h1 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); }
+h2 { font-size: clamp(2rem, 4.8vw, 3.5rem) !important; }
+h3 { font-family: var(--font-geist-sans), sans-serif; letter-spacing: 0; }
+.arcade-display {
+  font-family: var(--font-press-start), var(--font-geist-mono), monospace !important;
+  font-size: clamp(3rem, 10vw, 7rem) !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+  font-weight: 400 !important;
+  color: var(--arcade-paper) !important;
+  text-shadow: 3px 3px 0 #493047 !important;
+}
+.arcade-display > span:first-child > span:not(.chromatic-ankit):not(.text-scan-overlay) {
+  text-shadow: 3px 3px 0 #493047 !important;
+}
+
+[class*="rounded-"]:not([class*="rounded-full"]) { border-radius: 0 !important; }
+[class*="backdrop-blur"] { backdrop-filter: none !important; }
+[class*="shadow-[0_0_"] { box-shadow: 4px 4px 0 rgba(9, 6, 15, 0.8) !important; }
+[class*="text-cyan-"] { color: var(--arcade-mint) !important; }
+[class*="text-teal-"], [class*="text-emerald-"], [class*="text-green-"] { color: var(--arcade-mint) !important; }
+[class*="text-amber-"], [class*="text-yellow-"] { color: var(--arcade-amber) !important; }
+[class*="text-rose-"], [class*="text-red-"] { color: var(--arcade-coral) !important; }
+[class*="text-zinc-100"], [class*="text-zinc-200"], [class*="text-white"] { color: var(--arcade-paper) !important; }
+[class*="text-zinc-300"], [class*="text-zinc-400"], [class*="text-zinc-500"], [class*="text-zinc-600"] { color: var(--arcade-muted) !important; }
+[class*="border-cyan-"] { border-color: color-mix(in srgb, var(--arcade-amber) 68%, var(--arcade-line)) !important; }
+[class*="border-teal-"], [class*="border-emerald-"], [class*="border-green-"] { border-color: color-mix(in srgb, var(--arcade-mint) 60%, var(--arcade-line)) !important; }
+[class*="border-amber-"], [class*="border-yellow-"] { border-color: color-mix(in srgb, var(--arcade-amber) 60%, var(--arcade-line)) !important; }
+[class*="border-rose-"], [class*="border-red-"] { border-color: color-mix(in srgb, var(--arcade-coral) 60%, var(--arcade-line)) !important; }
+
+/* Recolor utility classes used by buttons, badges, and surfaces across routes. */
+[class*="bg-zinc-950"], [class*="bg-zinc-900"], [class*="bg-zinc-800"] { background-color: var(--arcade-panel) !important; }
+[class*="bg-black/"] { background-color: var(--arcade-ink) !important; }
+[class*="bg-cyan-"], [class*="bg-teal-"], [class*="bg-emerald-"], [class*="bg-green-"] { background-color: color-mix(in srgb, var(--arcade-mint) 18%, transparent) !important; }
+[class~="bg-cyan-400"], [class~="bg-cyan-300"], [class~="bg-teal-400"], [class~="bg-emerald-400"] { background-color: var(--arcade-coral) !important; color: var(--arcade-ink) !important; }
+[class*="hover:bg-cyan-"]:hover, [class*="hover:bg-teal-"]:hover, [class*="hover:bg-emerald-"]:hover, [class*="hover:bg-green-"]:hover { background-color: var(--arcade-amber) !important; color: var(--arcade-ink) !important; }
+[class*="bg-rose-"], [class*="bg-red-"] { background-color: color-mix(in srgb, var(--arcade-coral) 20%, transparent) !important; }
+[class*="bg-amber-"], [class*="bg-yellow-"] { background-color: color-mix(in srgb, var(--arcade-amber) 20%, transparent) !important; }
+[class*="hover:border-cyan-"]:hover { border-color: var(--arcade-amber) !important; }
+[class*="hover:text-cyan-"]:hover { color: var(--arcade-amber) !important; }
+[class*="from-cyan-"] { --tw-gradient-from: var(--arcade-coral) !important; }
+[class*="via-teal-"] { --tw-gradient-via: var(--arcade-mint) !important; }
+[class*="to-cyan-"], [class*="to-teal-"] { --tw-gradient-to: var(--arcade-mint) !important; }
+[class*="bg-[#030712]"], [class*="bg-[#050505]"] { background-color: var(--arcade-ink) !important; }
+[class*="bg-[#030914]"], [class*="bg-[#0d1117]"], [class*="bg-[#161b22]"] { background-color: var(--arcade-panel) !important; }
+.chunk-markdown blockquote { background: var(--arcade-panel); border-color: var(--arcade-line); border-left-color: var(--arcade-coral); box-shadow: 4px 4px 0 #0d0a14; }
+.hljs { background: var(--arcade-panel) !important; border-color: var(--arcade-line) !important; }
+
+/* Pixel arcade controls, stepped card corners, and a clear two-font hierarchy. */
+nav {
+  background: var(--arcade-ink) !important;
+  border-bottom: 4px solid var(--arcade-amber) !important;
+  box-shadow: 0 4px 0 #0d0a14;
+}
+nav a, button, a[class*="hud-clip"], .animate-cursor {
+  font-family: var(--font-silkscreen), var(--font-geist-mono), monospace !important;
+}
+nav a, button, a[class*="hud-clip"] { font-size: 0.75rem; line-height: 1.7; }
+.navbar-brand-name { font-size: 1.35rem !important; letter-spacing: 0.04em; }
+.animate-cursor { font-size: clamp(1rem, 1.5vw, 1.25rem) !important; line-height: 1.8 !important; }
+.animate-cursor::after { color: var(--arcade-coral) !important; }
+nav a, button, a[class*="hud-clip"] { transition-timing-function: steps(3, end) !important; }
+nav a:hover, button:hover, a[class*="hud-clip"]:hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 6px 6px 0 #0d0a14 !important;
+}
+.hud-clip, .hud-clip-sm {
+  clip-path: polygon(
+    0 0, calc(100% - 9px) 0, calc(100% - 9px) 3px,
+    calc(100% - 4px) 3px, calc(100% - 4px) 8px, 100% 8px,
+    100% 100%, 8px 100%, 8px calc(100% - 3px),
+    4px calc(100% - 3px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+  box-shadow: 4px 4px 0 #0d0a14 !important;
+}
+nav a, button, a[class*="hud-clip"] { border-radius: 0 !important; }
+.hud-glow, .hud-glow-hover:hover, .border-glow-hover:hover {
+  box-shadow: 4px 4px 0 #0d0a14 !important;
+  border-color: var(--arcade-amber) !important;
+}
+.text-glow { text-shadow: 2px 2px 0 #0d0a14 !important; }
+.cyber-glow-pulse { animation: none !important; }
+.arcade-display > span:last-child > span:not(.chromatic-mandal):not(.text-scan-overlay) {
+  width: max-content;
+  background: linear-gradient(90deg, #f4c95d 0%, #ffad61 30%, #ff8960 65%, #ff705e 100%) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}
+.arcade-display .chromatic-ankit, .arcade-display .chromatic-mandal,
+.arcade-display .text-scan-overlay { display: none !important; }
+.arcade-display [class*="drop-shadow-"] { filter: none !important; }
+[class*="-inset-10"][class*="border-cyan-"] {
+  clip-path: polygon(
+    0 0, calc(100% - 12px) 0, calc(100% - 12px) 4px,
+    calc(100% - 5px) 4px, calc(100% - 5px) 10px, 100% 10px,
+    100% 100%, 10px 100%, 10px calc(100% - 4px),
+    5px calc(100% - 4px), 5px calc(100% - 10px), 0 calc(100% - 10px)
+  );
+}
+[class*="bg-[#030914]"], [class*="bg-[#0d1117]"], [class*="bg-[#161b22]"] { background-color: var(--arcade-panel) !important; }
+.cyber-card::before { display: none; }
+[class*="bg-zinc-950"][class*="border"]:not(nav) {
+  border-color: var(--arcade-line);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  clip-path: polygon(
+    0 0, calc(100% - 9px) 0, calc(100% - 9px) 3px,
+    calc(100% - 4px) 3px, calc(100% - 4px) 8px, 100% 8px,
+    100% 100%, 8px 100%, 8px calc(100% - 3px),
+    4px calc(100% - 3px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+
+@media (max-width: 640px) {
+  h1, h2 { line-height: 1.8; }
+}
+/* Card: top-left + bottom-right stair-step cut */
+.pixel-cut {
+  --p: 6px;
+  clip-path: polygon(
+    0 calc(var(--p) * 2),
+    var(--p) calc(var(--p) * 2),
+    var(--p) var(--p),
+    calc(var(--p) * 2) var(--p),
+    calc(var(--p) * 2) 0,
+    100% 0,
+    100% calc(100% - var(--p) * 2),
+    calc(100% - var(--p)) calc(100% - var(--p) * 2),
+    calc(100% - var(--p)) calc(100% - var(--p)),
+    calc(100% - var(--p) * 2) calc(100% - var(--p)),
+    calc(100% - var(--p) * 2) 100%,
+    0 100%
+  );
+}
+
+/* Button: one cut corner (top-left) */
+.pixel-cut-sm {
+  --p: 3px;
+  clip-path: polygon(
+    0 calc(var(--p) * 2),
+    var(--p) calc(var(--p) * 2),
+    var(--p) var(--p),
+    calc(var(--p) * 2) var(--p),
+    calc(var(--p) * 2) 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
 }

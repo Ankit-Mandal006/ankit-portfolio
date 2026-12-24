@@ -14,7 +14,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Activity,
-  Cpu,
 } from "lucide-react";
 
 import { GameRenderer } from "@/lib/game-arena/renderer";
@@ -37,6 +36,17 @@ interface GameArenaProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+// Stepped pixel-cut clip-paths for authentic 8-bit UI
+const PIXEL_BOX_LG = {
+  clipPath:
+    "polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px))",
+};
+
+const PIXEL_BTN = {
+  clipPath:
+    "polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px))",
+};
 
 export default function GameArena({ isOpen, onClose }: GameArenaProps) {
   const [loading, setLoading] = useState(true);
@@ -89,7 +99,7 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
       stars.push({
         x: Math.random() * MAP_SIZE.width,
         y: Math.random() * MAP_SIZE.height,
-        size: Math.random() * 2 + 0.5,
+        size: Math.random() * 2 + 1,
         alpha: Math.random(),
         pulseSpeed: Math.random() * 2 + 1,
       });
@@ -133,10 +143,10 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
       const speed = Math.random() * 8 + 2;
 
       const shardVertices = [
-        { x: 0, y: -1.2 },
-        { x: 0.8, y: 0.4 },
-        { x: 0, y: 1.2 },
-        { x: -0.8, y: 0.2 },
+        { x: -1, y: -1 },
+        { x: 1, y: -1 },
+        { x: 1, y: 1 },
+        { x: -1, y: 1 },
       ];
 
       particlesRef.current.push({
@@ -144,7 +154,7 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
         y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        size: Math.random() * 4 + 2,
+        size: Math.random() * 4 + 3,
         life: 0,
         maxLife: Math.random() * 25 + 15,
         color,
@@ -240,6 +250,12 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
     const container = containerRef.current;
     if (!canvas || !container) return;
 
+    // Disable anti-aliasing on canvas for crisp pixel rendering
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+    }
+
     rendererRef.current = new GameRenderer(canvas);
 
     const handleResize = () => {
@@ -247,6 +263,7 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
       const dpr = window.devicePixelRatio || 1;
       canvas.width = rect.width * dpr;
       canvas.height = rect.height * dpr;
+      if (ctx) ctx.imageSmoothingEnabled = false;
       rendererRef.current?.resize(canvas.width, canvas.height, dpr);
     };
 
@@ -413,10 +430,6 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
     };
   }, [isOpen, loading, onClose]);
 
-  const chamferCutStyle = {
-    clipPath: "polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%)",
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -424,149 +437,190 @@ export default function GameArena({ isOpen, onClose }: GameArenaProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-[#030712] flex flex-col p-2 sm:p-4 select-none"
+          className="fixed inset-0 z-50 bg-[#05030a] flex flex-col p-2 sm:p-4 select-none font-mono"
         >
+          {/* Main Pixel-Cut Cabinet Frame */}
           <div
-            style={chamferCutStyle}
-            className="relative flex-1 w-full h-full bg-[#030712] border border-cyan-500/50 flex flex-col shadow-[0_0_40px_rgba(0,243,255,0.18)]"
+            style={PIXEL_BOX_LG}
+            className="relative flex-1 w-full h-full bg-[#090612] border-4 border-cyan-400 flex flex-col shadow-[6px_6px_0px_#083344]"
           >
-            {/* Top Bar Game HUD */}
-            <div className="flex justify-between items-center px-4 sm:px-6 py-2.5 bg-black/90 border-b border-cyan-500/40 text-xs font-mono z-10 shrink-0">
-              <div className="flex items-center gap-3 text-cyan-400">
-                <Gamepad2 className="w-4 h-4 text-cyan-400" />
-                <span className="tracking-widest font-bold hidden sm:inline text-cyan-300">
+            {/* Top Arcade HUD */}
+            <div className="flex justify-between items-center px-3 sm:px-5 py-2.5 bg-[#110b22] border-b-4 border-cyan-400 text-xs z-10 shrink-0">
+              <div className="flex items-center gap-2.5 text-cyan-300">
+                <div
+                  style={PIXEL_BTN}
+                  className="bg-cyan-400 p-1.5 text-[#090612] shadow-[2px_2px_0px_#083344]"
+                >
+                  <Gamepad2 className="w-4 h-4 stroke-[2.5]" />
+                </div>
+                <span className="tracking-widest font-black hidden sm:inline text-sm drop-shadow-[2px_2px_0px_#083344]">
                   SPACE ARENA
                 </span>
-                <span className="sm:hidden font-bold">ARENA</span>
+                <span className="sm:hidden font-black text-xs">ARENA</span>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3">
                 <div
-                  style={{ clipPath: "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)" }}
-                  className="flex items-center gap-2 text-cyan-400 bg-cyan-950/60 border border-cyan-500/40 px-3 py-1 text-[11px] font-bold tracking-wider"
+                  style={PIXEL_BTN}
+                  className="flex items-center gap-1.5 text-emerald-300 bg-[#06241b] border-2 border-emerald-400 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tracking-wider shadow-[3px_3px_0px_#02120d]"
                 >
-                  <Activity className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
-                  <span>STATUS: ONLINE</span>
+                  <Activity className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
+                  <span className="hidden xs:inline">ONLINE</span>
                 </div>
 
                 <div
-                  style={{ clipPath: "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%)" }}
-                  className="flex items-center gap-2 text-amber-400 bg-amber-950/60 border border-amber-500/40 px-3 py-1 text-[11px] font-bold tracking-wider"
+                  style={PIXEL_BTN}
+                  className="flex items-center gap-1.5 text-yellow-300 bg-[#2b2004] border-2 border-yellow-400 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tracking-wider shadow-[3px_3px_0px_#140f01]"
                 >
-                  <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                  <span>SCORE: {score}</span>
+                  <Trophy className="w-3.5 h-3.5 text-yellow-400" />
+                  <span>{String(score).padStart(5, "0")}</span>
                 </div>
               </div>
 
               <button
                 onClick={onClose}
-                className="p-1.5 text-zinc-400 hover:text-white transition-colors hover:bg-cyan-950/60 rounded border border-transparent hover:border-cyan-500/40"
+                style={PIXEL_BTN}
+                aria-label="Close Arena"
+                className="p-1.5 bg-rose-500 border-2 border-rose-200 text-white hover:bg-rose-400 active:translate-y-[2px] active:shadow-none shadow-[3px_3px_0px_#4c0519] transition-all cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 stroke-[3]" />
               </button>
             </div>
 
-            {/* Viewport */}
-            <div ref={containerRef} className="relative flex-1 w-full h-full overflow-hidden">
+            {/* Viewport with CRT Scanline Overlay */}
+            <div ref={containerRef} className="relative flex-1 w-full h-full overflow-hidden bg-[#05030a]">
               {loading ? (
-                <div className="absolute inset-0 flex items-center justify-center text-cyan-400 font-mono tracking-widest bg-[#030712]">
-                  <Zap className="w-6 h-6 animate-bounce mr-2 text-cyan-400" />
-                  LOADING ARENA...
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-cyan-300 tracking-widest bg-[#05030a]">
+                  <div
+                    style={PIXEL_BTN}
+                    className="bg-cyan-400 p-3 text-[#05030a] animate-bounce shadow-[4px_4px_0px_#083344]"
+                  >
+                    <Zap className="w-6 h-6 stroke-[2.5]" />
+                  </div>
+                  <span className="font-black text-sm animate-pulse drop-shadow-[2px_2px_0px_#083344]">
+                    INSERT COIN // LOADING...
+                  </span>
                 </div>
               ) : (
-                <canvas ref={canvasRef} className="block w-full h-full cursor-crosshair" />
+                <canvas
+                  ref={canvasRef}
+                  style={{ imageRendering: "pixelated" }}
+                  className="block w-full h-full cursor-crosshair"
+                />
               )}
 
-              {/* Precise Cut-Corner Information Card Matching Reference Image */}
+              {/* Subtle Retro CRT Scanlines */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 opacity-20"
+                style={{
+                  background:
+                    "repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px)",
+                }}
+              />
+
+              {/* Pixel-Cut Target Node Card */}
               {activeNode && (
                 <motion.div
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  style={chamferCutStyle}
-                  className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-[420px] bg-[#030914]/95 border border-cyan-500/70 p-5 text-white font-mono backdrop-blur-md z-20 shadow-[0_0_30px_rgba(0,243,255,0.25)]"
+                  style={PIXEL_BOX_LG}
+                  className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-[400px] bg-[#120b24]/95 border-4 border-cyan-400 p-4 sm:p-5 text-white z-20 shadow-[6px_6px_0px_#000000]"
                 >
-
                   {/* Header Strip */}
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] text-cyan-400 font-bold tracking-wider flex items-center gap-1.5">
-                      TARGET_NODE
+                  <div className="flex items-center justify-between mb-2 border-b-2 border-cyan-500/40 pb-1.5">
+                    <span className="text-[10px] text-yellow-300 font-black tracking-widest flex items-center gap-1.5">
+                      <span className="inline-block w-2 h-2 bg-yellow-300 animate-ping" />
+                      TARGET_LOCKED
                     </span>
+                    <span className="text-[10px] text-cyan-300 font-bold">[E] OPEN</span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white tracking-wide mb-2">{activeNode.title}</h3>
+                  <h3 className="text-lg sm:text-xl font-black text-cyan-300 uppercase tracking-wide mb-2 drop-shadow-[2px_2px_0px_#083344]">
+                    {activeNode.title}
+                  </h3>
 
-                  <p className="text-xs text-zinc-300 leading-relaxed mb-4 line-clamp-3">
-                    {activeNode.desc || "High-priority orbital system node mapped to target architecture database."}
+                  <p className="text-xs text-zinc-200 leading-relaxed mb-3 line-clamp-3">
+                    {activeNode.desc ||
+                      "High-priority orbital system node mapped to target architecture database."}
                   </p>
 
-                  <div className="border-t border-cyan-900/60 pt-3 mb-4">
-                    {activeNode.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {activeNode.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="text-[10px] font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-500/40 px-2.5 py-1 tracking-wider uppercase"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  {activeNode.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-4 pt-2 border-t-2 border-dashed border-cyan-800">
+                      {activeNode.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          style={PIXEL_BTN}
+                          className="text-[9px] font-black text-cyan-200 bg-[#082230] border border-cyan-400 px-2 py-0.5 tracking-wider uppercase"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   <a
                     href={`/projects/${activeNode.slug}`}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ clipPath: "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)" }}
-                    className="flex items-center justify-center gap-2 py-2.5 bg-cyan-500 text-black font-extrabold hover:bg-cyan-400 transition-colors text-xs tracking-wider shadow-[0_0_15px_rgba(0,243,255,0.4)]"
+                    style={PIXEL_BTN}
+                    className="flex items-center justify-center gap-2 py-2.5 bg-cyan-400 border-2 border-cyan-100 text-[#05030a] font-black hover:bg-yellow-300 hover:border-white active:translate-y-[2px] active:shadow-none transition-all text-xs tracking-widest shadow-[4px_4px_0px_#083344]"
                   >
-                    INSPECT PLANET DATA <ExternalLink className="w-3.5 h-3.5" />
+                    INSPECT PLANET <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
                   </a>
                 </motion.div>
               )}
             </div>
 
-            {/* Mobile Controls */}
-            <div className="lg:hidden p-3 bg-[#030712]/95 border-t border-cyan-500/30 flex justify-between items-center z-10 shrink-0">
-              <div className="grid grid-cols-3 gap-1">
+            {/* Retro Pixel Mobile D-Pad & Fire Button */}
+            <div className="lg:hidden p-3 bg-[#110b22] border-t-4 border-cyan-400 flex justify-between items-center z-10 shrink-0">
+              <div className="grid grid-cols-3 gap-1.5">
                 <div />
                 <button
+                  style={PIXEL_BTN}
                   onPointerDown={() => physicsRef.current.setTouchDirection(0, -1)}
                   onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-10 h-10 bg-cyan-500/20 border border-cyan-500/50 rounded flex items-center justify-center text-cyan-400 active:bg-cyan-500/40"
+                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
+                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
                 >
-                  <ArrowUp className="w-5 h-5" />
+                  <ArrowUp className="w-5 h-5 stroke-[3]" />
                 </button>
                 <div />
                 <button
+                  style={PIXEL_BTN}
                   onPointerDown={() => physicsRef.current.setTouchDirection(-1, 0)}
                   onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-10 h-10 bg-cyan-500/20 border border-cyan-500/50 rounded flex items-center justify-center text-cyan-400 active:bg-cyan-500/40"
+                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
+                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
                 >
-                  <ArrowLeft className="w-5 h-5" />
+                  <ArrowLeft className="w-5 h-5 stroke-[3]" />
                 </button>
                 <button
+                  style={PIXEL_BTN}
                   onPointerDown={() => physicsRef.current.setTouchDirection(0, 1)}
                   onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-10 h-10 bg-cyan-500/20 border border-cyan-500/50 rounded flex items-center justify-center text-cyan-400 active:bg-cyan-500/40"
+                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
+                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
                 >
-                  <ArrowDown className="w-5 h-5" />
+                  <ArrowDown className="w-5 h-5 stroke-[3]" />
                 </button>
                 <button
+                  style={PIXEL_BTN}
                   onPointerDown={() => physicsRef.current.setTouchDirection(1, 0)}
                   onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-10 h-10 bg-cyan-500/20 border border-cyan-500/50 rounded flex items-center justify-center text-cyan-400 active:bg-cyan-500/40"
+                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
+                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
                 >
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-5 h-5 stroke-[3]" />
                 </button>
               </div>
 
               <button
+                style={PIXEL_BTN}
                 onClick={() => fireLaser()}
-                className="px-6 h-11 bg-rose-500/20 border border-rose-500/50 rounded flex items-center justify-center text-rose-400 font-mono font-bold active:bg-rose-500/40 shadow-[0_0_12px_rgba(244,63,94,0.3)]"
+                className="px-6 h-12 bg-rose-500 border-2 border-rose-200 flex items-center justify-center text-white font-black tracking-widest active:bg-rose-400 active:translate-y-[2px] active:shadow-none shadow-[4px_4px_0px_#4c0519] transition-all"
               >
-                <Crosshair className="w-5 h-5 mr-1" /> FIRE
+                <Crosshair className="w-5 h-5 mr-1.5 stroke-[2.5]" /> FIRE
               </button>
             </div>
           </div>

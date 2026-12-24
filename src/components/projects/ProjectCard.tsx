@@ -1,5 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Press_Start_2P } from "next/font/google";
+
+const pixelFont = Press_Start_2P({
+  subsets: ["latin"],
+  weight: "400",
+});
 
 type Props = {
   slug: string;
@@ -11,7 +17,20 @@ type Props = {
   github?: string;
   engine?: string;
   featured?: boolean;
+  index?: number;
 };
+
+const ACCENTS = [
+  { text: "text-[#fcd34d]", bar: "bg-[#fcd34d]", dot: "bg-[#fcd34d]", btn: "bg-[#fcd34d]" },
+  { text: "text-[#ff6b6b]", bar: "bg-[#ff6b6b]", dot: "bg-[#ff6b6b]", btn: "bg-[#ff6b6b]" },
+  { text: "text-[#fb923c]", bar: "bg-[#fb923c]", dot: "bg-[#fb923c]", btn: "bg-[#fb923c]" },
+];
+
+function hashSlug(slug: string) {
+  let h = 0;
+  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  return h;
+}
 
 export default function ProjectCard({
   slug,
@@ -23,219 +42,149 @@ export default function ProjectCard({
   github,
   engine = "Unity",
   featured = false,
+  index,
 }: Props) {
+  const n = index ?? hashSlug(slug);
+  const a = ACCENTS[n % ACCENTS.length];
+  const id =
+    index !== undefined
+      ? String(index + 1).padStart(2, "0")
+      : String((n % 99) + 1).padStart(2, "0");
+
   return (
     <article
       className="
-        group
-        relative
-        bg-zinc-950
-        border
-        border-zinc-800
-        hover:border-cyan-400/80
-        hover:shadow-[0_0_35px_rgba(34,211,238,0.12)]
-        transition-all
-        duration-500
-        hud-clip
-        flex
-        flex-col
-        h-full
-        overflow-hidden
+        group relative h-full
+        drop-shadow-[6px_6px_0_#2d2850]
+        transition-[transform,filter] duration-150
+        hover:-translate-x-0.5 hover:-translate-y-0.5
+        hover:drop-shadow-[9px_9px_0_#2d2850]
       "
     >
-      {/* Tactical Top Accent Line with Smooth Fade */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 via-teal-300 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 z-20" />
-
-      {/* IMAGE CONTAINER + HOVER HUD OVERLAY */}
-      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-zinc-800/80 bg-zinc-900">
-        <Link
-          href={`/projects/${slug}`}
-          className="absolute inset-0 z-0 block w-full h-full"
-          aria-label={`View ${title} project`}
-        >
-          <Image
-            src={cover || "/defaults/project-cover.png"}
-            alt={title}
-            fill
-            sizes="(max-width: 1024px) 100vw, 25vw"
-            priority={false}
-            style={{ objectPosition: coverPosition }}
-            className="
-              object-cover
-              transition-all
-              duration-700
-              ease-out
-              group-hover:scale-105
-              group-hover:brightness-50
-              group-hover:blur-[1px]
-            "
+      {/* Border layer */}
+      <div className="pixel-cut h-full bg-[#3a3560] p-[2px]">
+        {/* Fill layer */}
+        <div className="pixel-cut relative flex h-full flex-col bg-[#17142a] p-4">
+          {/* Stretched link */}
+          <Link
+            href={`/projects/${slug}`}
+            aria-label={`View ${title} project`}
+            className="absolute inset-0 z-10"
           />
-        </Link>
 
-        {/* LIGHT CRT TV SCANLINE & RGB EFFECT (Visible on Hover) */}
-        <div
-          className="
-            absolute
-            inset-0
-            z-[5]
-            pointer-events-none
-            opacity-0
-            group-hover:opacity-35
-            transition-opacity
-            duration-500
-            bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.45)_50%),linear-gradient(90deg,rgba(255,0,0,0.03),rgba(0,255,0,0.01),rgba(0,0,255,0.03))]
-            bg-[length:100%_4px,6px_100%]
-          "
-        />
+          {/* Accent bar */}
+          <div className={`h-1.5 w-full ${a.bar}`} />
 
-        {/* Tactical Corner Badge */}
-        <div className="absolute top-3 left-3 z-10 font-mono text-[9px] uppercase tracking-widest text-cyan-400 bg-zinc-950/90 border border-cyan-500/40 px-2 py-0.5 backdrop-blur-md hud-clip-sm pointer-events-none">
-          // ID: {slug.slice(0, 8).toUpperCase()}
-        </div>
+          {/* IMAGE */}
+          <div className="relative mt-4 aspect-[16/9] w-full overflow-hidden border-2 border-[#2d2850] bg-black">
+            <Image
+              src={cover || "/defaults/project-cover.png"}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              style={{ objectPosition: coverPosition }}
+              className="object-cover transition-all duration-500 ease-out group-hover:scale-105 group-hover:brightness-50"
+            />
 
-        {/* HOVER OVERLAY ACTIONS */}
-        <div
-          className="
-            absolute
-            inset-0
-            z-10
-            flex
-            flex-wrap
-            items-center
-            justify-center
-            gap-3
-            p-4
-            opacity-0
-            group-hover:opacity-100
-            transition-opacity
-            duration-300
-            pointer-events-none
-            bg-zinc-950/60
-            backdrop-blur-xs
-          "
-        >
-          {/* PLAY LINK */}
-          {itch && (
-            <a
-              href={itch}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                pointer-events-auto
-                px-4
-                py-2
-                bg-cyan-400
-                text-black
-                font-mono
-                font-bold
-                text-xs
-                uppercase
-                tracking-wider
-                shadow-[0_0_15px_rgba(34,211,238,0.3)]
-                hover:bg-cyan-300
-                hover:scale-105
-                transition-all
-                duration-200
-                hud-clip-sm
-              "
-            >
-              ▶ PLAY_GAME
-            </a>
-          )}
-
-          {/* SOURCE CODE LINK */}
-          {github && (
-            <a
-              href={github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="
-                pointer-events-auto
-                px-4
-                py-2
-                bg-zinc-950/90
-                border
-                border-zinc-700
-                text-zinc-200
-                font-mono
-                font-bold
-                text-xs
-                uppercase
-                tracking-wider
-                backdrop-blur-md
-                hover:border-cyan-400
-                hover:text-cyan-300
-                hover:scale-105
-                transition-all
-                duration-200
-                hud-clip-sm
-              "
-            >
-              &lt;/&gt; SOURCE_CODE
-            </a>
-          )}
-        </div>
-      </div>
-
-      {/* PROJECT INFORMATION */}
-      <div className="p-5 flex flex-col justify-between flex-grow font-sans gap-3">
-        <div className="space-y-2">
-          {/* Category/Engine Tags */}
-          <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-mono font-bold tracking-wider">
-            <span className="px-1.5 py-0.5 bg-zinc-900 border border-zinc-800 text-zinc-400 hud-clip-sm uppercase">
-              {engine}
+            <span className="pointer-events-none absolute left-2 top-2 z-[5] flex items-center gap-1.5 border border-[#3a3560] bg-[#14111f]/90 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-zinc-300">
+              <span className={`h-1.5 w-1.5 ${a.dot}`} />
+              PRJ-{id}
             </span>
-            <span className="px-1.5 py-0.5 bg-cyan-950/40 border border-cyan-800/40 text-cyan-400 hud-clip-sm uppercase">
-              {featured ? "Featured" : "Project"}
+
+            {/* CRT overlay */}
+            <div className="pointer-events-none absolute inset-0 z-[15] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 1px, transparent 1px 3px), linear-gradient(90deg, rgba(255,0,0,0.05), rgba(0,255,0,0.02), rgba(0,0,255,0.05))",
+                }}
+              />
+              <span className="absolute right-2 top-2 border border-[#3a3560] bg-[#14111f] px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-zinc-300">
+                CRT_SYNC
+              </span>
+            </div>
+
+            {/* Hover buttons: pixel font + one cut corner */}
+            <div className="pointer-events-none absolute inset-0 z-20 flex flex-wrap items-center justify-center gap-4 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              {itch && (
+                <a
+                  href={itch}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pointer-events-auto drop-shadow-[3px_3px_0_#14111f] transition-transform hover:-translate-y-0.5"
+                >
+                  <span
+                    className={`pixel-cut-sm ${pixelFont.className} block ${a.btn} px-3 py-2.5 text-[8px] uppercase leading-none text-[#14111f]`}
+                  >
+                    ▶ PLAY_NOW
+                  </span>
+                </a>
+              )}
+              {github && (
+                <a
+                  href={github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pointer-events-auto drop-shadow-[3px_3px_0_#14111f] transition-transform hover:-translate-y-0.5"
+                >
+                  <span
+                    className={`pixel-cut-sm ${pixelFont.className} block bg-[#2a2550] px-3 py-2.5 text-[8px] uppercase leading-none text-[#f8f0dc]`}
+                  >
+                    &lt;/&gt; SOURCE
+                  </span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          {/* META ROW */}
+          <div className="mt-4 flex items-center justify-between border-b-2 border-[#2d2850] pb-3 font-mono">
+            <span className={`text-[10px] uppercase tracking-wider ${a.text}`}>
+              [SYS_REF: PRJ-{id}]
+            </span>
+            <span className="border border-[#3a3560] bg-[#1b1830] px-2 py-1 text-[9px] uppercase tracking-widest text-zinc-300">
+              ONLINE
             </span>
           </div>
 
-          {/* Title */}
-          <Link href={`/projects/${slug}`}>
+          {/* TITLE + DESCRIPTION */}
+          <div className="flex flex-1 flex-col">
             <h3
-              className="
-                text-lg
-                font-black
-                tracking-tight
-                text-white
-                group-hover:text-cyan-300
-                transition-colors
-                duration-300
-                line-clamp-1
-              "
+              className={`mt-4 break-words text-sm sm:text-base uppercase leading-[1.7] ${pixelFont.className} ${a.text}`}
+              style={{ textShadow: "3px 3px 0 #3a3560" }}
             >
               {title}
             </h3>
-          </Link>
 
-          <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-            {description}
-          </p>
-        </div>
+            <p className="mt-3 min-h-[2.5rem] line-clamp-3 font-mono text-xs leading-relaxed text-[#f8f0dc]/90">
+              {description}
+            </p>
 
-        {/* Case Study Link */}
-        <div className="flex items-center justify-between pt-2 border-t border-zinc-900 group-hover:border-zinc-800/80 transition-colors duration-300">
-          <span className="text-[10px] text-zinc-500 font-mono font-medium">Ankit Mandal</span>
-          <Link
-            href={`/projects/${slug}`}
-            className="
-              inline-flex
-              items-center
-              gap-1
-              font-mono
-              text-[10px]
-              uppercase
-              tracking-wider
-              text-cyan-400
-              group-hover:text-cyan-300
-              transition-colors
-            "
-          >
-            <span>VIEW CASE STUDY</span>
-            <span className="text-cyan-400 transition-transform duration-300 group-hover:translate-x-1">
-              →
+            <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-[9px] font-bold uppercase tracking-wider">
+              <span className="border border-[#3a3560] bg-[#1b1830] px-1.5 py-0.5 text-zinc-400">
+                {engine}
+              </span>
+              {featured && (
+                <span className={`border border-current px-1.5 py-0.5 ${a.text}`}>
+                  Featured
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* FOOTER */}
+          <div className="mt-5 flex items-center justify-between border-t-2 border-[#2d2850] pt-3 uppercase">
+            <span className="font-mono text-[9px] normal-case text-zinc-500">
+              Ankit Mandal
             </span>
-          </Link>
+            <span
+              className={`inline-flex items-center gap-2 ${pixelFont.className} text-[8px] ${a.text}`}
+            >
+              &gt; EXECUTE_VIEW
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </span>
+          </div>
         </div>
       </div>
     </article>
