@@ -5,9 +5,12 @@ import Navbar from "@/components/layout/Navbar";
 
 export default function ConditionalNavbar() {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin") || pathname?.startsWith("/login");
+  const isHidden =
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/game-arena");
 
-  if (isAdmin) return null;
+  if (isHidden) return null;
 
   return (
     <>

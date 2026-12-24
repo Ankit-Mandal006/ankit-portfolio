@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  --font-pixel-display: "Press Start 2P", ui-monospace, monospace;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0d0a1a;
+    color: #fff8e7;
+    font-family: var(--font-pixel);
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+}
+
+.pixelated {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Authentic stepped 8-bit beveled frames (no smooth rounded corners) */
+.pixel-panel {
+  background-color: #161028;
+  border: 3px solid #4deeea;
+  box-shadow:
+    inset 0 0 0 2px #0d0a1a,
+    inset -3px -3px 0 0 #0a0616,
+    inset 3px 3px 0 0 rgba(255, 248, 231, 0.14),
+    4px 4px 0 0 #070411;
+}
+
+.pixel-panel-gold {
+  background-color: #1b132a;
+  border: 3px solid #ffd166;
+  box-shadow:
+    inset 0 0 0 2px #0d0a1a,
+    inset -3px -3px 0 0 #0a0616,
+    inset 3px 3px 0 0 rgba(255, 209, 102, 0.18),
+    4px 4px 0 0 #070411;
+}
+
+.pixel-btn {
+  box-shadow:
+    inset -3px -3px 0 0 rgba(0, 0, 0, 0.35),
+    inset 3px 3px 0 0 rgba(255, 255, 255, 0.25),
+    0 4px 0 0 #070411;
+  transition: transform 60ms steps(2), background-color 80ms steps(2);
+}
+
+.pixel-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pixel-btn:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 2px 2px 0 0 rgba(0, 0, 0, 0.3),
+    0 1px 0 0 #070411;
+}
+
+.pixel-btn:focus-visible {
+  outline: 3px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.pixel-text-shadow {
+  text-shadow: 2px 2px 0 #070411;
+}
+
+.pixel-text-shadow-lg {
+  text-shadow: 3px 3px 0 #070411, 0 0 0 #070411;
+}
+
+/* Gentle subtle CRT texture without moire strobing */
+.crt-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 3px,
+    rgba(5, 3, 12, 0.08) 3px,
+    rgba(5, 3, 12, 0.08) 6px
+  );
+}
+
+@keyframes pixel-bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes pixel-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.35; }
+}
+
+@keyframes pixel-pop {
+  0% { transform: scale(0.92) translateY(6px); opacity: 0; }
+  100% { transform: scale(1) translateY(0px); opacity: 1; }
+}
+
+.animate-pixel-bob {
+  animation: pixel-bob 2s steps(4, end) infinite;
+}
+
+.animate-pixel-blink {
+  animation: pixel-blink 1s steps(1, end) infinite;
+}
+
+.animate-pixel-pop {
+  animation: pixel-pop 140ms steps(4, end) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pixel-bob,
+  .animate-pixel-blink,
+  .animate-pixel-pop {
+    animation: none;
+  }
+}

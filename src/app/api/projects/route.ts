@@ -15,10 +15,12 @@ export async function GET() {
       description: project.description || project.tagline || "",
       engine: project.engine || "Game Engine",
       role: project.role || "Developer",
+      duration: project.duration || "",
       technologies: project.technologies || ["Unity", "C#"],
       itch: project.itch || "",
       github: project.github || "",
       cover: project.cover || "",
+      coverPosition: project.coverPosition || "center",
       featured: project.featured || false,
     }));
 

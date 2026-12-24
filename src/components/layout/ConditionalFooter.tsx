@@ -5,9 +5,12 @@ import Footer from "@/components/layout/Footer";
 
 export default function ConditionalFooter() {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin") || pathname?.startsWith("/login");
+  const isHidden =
+    pathname?.startsWith("/admin") ||
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/game-arena");
 
-  if (isAdmin) return null;
+  if (isHidden) return null;
 
   return <Footer />;
 }

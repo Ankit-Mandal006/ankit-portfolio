@@ -1,631 +1,983 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Gamepad2,
-  X,
-  ExternalLink,
-  Zap,
-  Trophy,
-  Crosshair,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Activity,
-} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play, RotateCcw, Volume2, VolumeX, Eye, Trophy, Zap, X } from "lucide-react";
 
-import { GameRenderer } from "@/lib/game-arena/renderer";
-import { GamePhysics } from "@/lib/game-arena/physics";
+import "./space-arena.css";
+
+import { chiptuneAudio } from "@/lib/game-arena/audio";
 import {
+  createPlanetNodes,
+  createWorld,
+  getHudSnapshot,
+  resetWorldForPlay,
+  stepWorld,
+} from "@/lib/game-arena/physics";
+import {
+  mapServerProjectsToPlanets,
+  type ServerProject,
+} from "@/lib/game-arena/projectMapper";
+import { PixelGameRenderer } from "@/lib/game-arena/renderer";
+import {
+  DEFAULT_PROJECTS,
+  type HudSnapshot,
+  type InputState,
   type Project,
-  type GameNode,
-  type PlayerPosition,
-  type CameraPosition,
-  type Particle,
-  type Asteroid,
-  type Laser,
-  type Star,
-  MAP_SIZE,
-  ASTEROID_COLORS,
-  NODE_COLORS,
+  type WorldState,
 } from "@/lib/game-arena/types";
+import { MobileControls } from "./MobileControls";
+import {
+  PixelBoltIcon,
+  PixelPlanetIcon,
+  PixelShieldPip,
+  PixelTitleEmblem,
+} from "./PixelIcons";
+import { PlanetDossierModal } from "./PlanetDossierModal";
 
-interface GameArenaProps {
-  isOpen: boolean;
-  onClose: () => void;
+const BEST_SCORE_KEY = "space_arena_best_score_v1";
+
+function loadBestScore(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const raw = localStorage.getItem(BEST_SCORE_KEY);
+    return raw ? Math.max(0, parseInt(raw, 10) || 0) : 0;
+  } catch {
+    return 0;
+  }
 }
 
-// Stepped pixel-cut clip-paths for authentic 8-bit UI
-const PIXEL_BOX_LG = {
-  clipPath:
-    "polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px))",
-};
+function saveBestScore(score: number) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(BEST_SCORE_KEY, String(Math.round(score)));
+  } catch {
+    // Ignore storage errors in restricted iframes
+  }
+}
 
-const PIXEL_BTN = {
-  clipPath:
-    "polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px))",
-};
+export interface GameArenaProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+  /** Optional server-loaded portfolio games passed from a Next.js Server Component */
+  initialProjects?: ServerProject[];
+}
 
-export default function GameArena({ isOpen, onClose }: GameArenaProps) {
-  const [loading, setLoading] = useState(true);
-  const [activeNode, setActiveNode] = useState<GameNode | null>(null);
-  const [score, setScore] = useState(0);
+interface DossierSnapshot {
+  id: string;
+  project: Project;
+  biome: HudSnapshot["activeNode"] extends infer T
+    ? T extends { biome: infer B }
+      ? B
+      : never
+    : never;
+  planetSeed: number;
+  color: string;
+  scanned: boolean;
+  hasNextUnscanned: boolean;
+}
 
-  const scoreRef = useRef(0);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export default function GameArena({
+  isOpen = true,
+  onClose,
+  initialProjects,
+}: GameArenaProps) {
+  const initialMapped = (() => {
+    if (initialProjects && initialProjects.length > 0) {
+      const mapped = mapServerProjectsToPlanets(initialProjects);
+      if (mapped.length > 0) return { projects: mapped, isLive: true };
+    }
+    return { projects: DEFAULT_PROJECTS, isLive: false };
+  })();
+
+  const projectsRef = useRef<Project[]>(initialMapped.projects);
+  const isLiveProjectsRef = useRef<boolean>(initialMapped.isLive);
+
   const containerRef = useRef<HTMLDivElement>(null);
-  const rendererRef = useRef<GameRenderer | null>(null);
-  const physicsRef = useRef(new GamePhysics());
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rendererRef = useRef<PixelGameRenderer | null>(null);
+  const worldRef = useRef<WorldState>(
+    createWorld(initialMapped.projects, loadBestScore())
+  );
+  const keysRef = useRef<Set<string>>(new Set());
+  const pointerDownRef = useRef(false);
+  const pointerCssRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStickRef = useRef({ x: 0, y: 0 });
+  const touchFireRef = useRef(false);
+  const dashQueueRef = useRef(false);
+  const lastHudEmitRef = useRef(0);
+  const dossierOpenRef = useRef(false);
+  const bestScoreSavedRef = useRef(0);
+  const prevHudSigRef = useRef<string>("");
 
-  const nodesRef = useRef<GameNode[]>([]);
-  const starsRef = useRef<Star[]>([]);
-  const particlesRef = useRef<Particle[]>([]);
-  const asteroidsRef = useRef<Asteroid[]>([]);
-  const lasersRef = useRef<Laser[]>([]);
+  const [hud, setHud] = useState<HudSnapshot>(() => ({
+    phase: "title",
+    outcome: null,
+    score: 0,
+    bestScore: loadBestScore(),
+    hp: 6,
+    maxHp: 6,
+    combo: 1,
+    comboRatio: 0,
+    wave: 1,
+    scannedCount: 0,
+    totalPlanets: initialMapped.projects.length,
+    dashReadyRatio: 1,
+    rapidTimer: 0,
+    spreadTimer: 0,
+    activeNode: null,
+    asteroidsDestroyed: 0,
+    enemiesDefeated: 0,
+    elapsedTime: 0,
+  }));
+  const [muted, setMuted] = useState(false);
+  const [dossier, setDossier] = useState<DossierSnapshot | null>(null);
+  const [bestScore, setBestScore] = useState(() => loadBestScore());
+  const [fetchedLive, setFetchedLive] = useState(false);
 
-  const playerPosRef = useRef<PlayerPosition>({
-    x: MAP_SIZE.width / 2,
-    y: MAP_SIZE.height / 2,
-    vx: 0,
-    vy: 0,
-    angle: -Math.PI / 2,
-    isOrbiting: false,
-    orbitNodeId: null,
-    orbitAngle: 0,
-    orbitRadius: 180,
-    orbitSpeed: 0.02,
-  });
+  const isLiveProjects = initialMapped.isLive || fetchedLive;
+  const planetCount = hud.totalPlanets;
 
-  const cameraPosRef = useRef<CameraPosition>({
-    x: MAP_SIZE.width / 2,
-    y: MAP_SIZE.height / 2,
-    shake: 0,
-    glitchIntensity: 0,
-  });
-
-  const activeNodeIdRef = useRef<string | null>(null);
-  const lastShotTimeRef = useRef<number>(0);
-
-  const addScore = (pts: number) => {
-    scoreRef.current += pts;
-    setScore(scoreRef.current);
-  };
-
-  const generateStars = (count = 280) => {
-    const stars: Star[] = [];
-    for (let i = 0; i < count; i++) {
-      stars.push({
-        x: Math.random() * MAP_SIZE.width,
-        y: Math.random() * MAP_SIZE.height,
-        size: Math.random() * 2 + 1,
-        alpha: Math.random(),
-        pulseSpeed: Math.random() * 2 + 1,
-      });
+  const syncBodyState = useCallback((phase: WorldState["phase"]) => {
+    if (typeof document !== "undefined") {
+      document.body.dataset.state = phase;
     }
-    starsRef.current = stars;
-  };
+  }, []);
 
-  const spawnAsteroids = (count: number) => {
-    const list: Asteroid[] = [];
-    for (let i = 0; i < count; i++) {
-      const radius = Math.random() * 24 + 18;
-      const vertexCount = Math.floor(Math.random() * 4) + 7;
-      const vertices: { x: number; y: number }[] = [];
-
-      for (let j = 0; j < vertexCount; j++) {
-        const angle = (j / vertexCount) * Math.PI * 2;
-        const r = radius * (0.75 + Math.random() * 0.45);
-        vertices.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
-      }
-
-      list.push({
-        id: Math.random().toString(36).substring(2, 9),
-        x: Math.random() * MAP_SIZE.width,
-        y: Math.random() * MAP_SIZE.height,
-        radius,
-        vx: (Math.random() - 0.5) * 2.2,
-        vy: (Math.random() - 0.5) * 2.2,
-        points: Math.round(radius * 10),
-        color: ASTEROID_COLORS[Math.floor(Math.random() * ASTEROID_COLORS.length)],
-        vertices,
-        rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.025,
-      });
+  const emitHud = useCallback((force = false) => {
+    const now = performance.now();
+    if (!force && now - lastHudEmitRef.current < 90) return;
+    lastHudEmitRef.current = now;
+    const snap = getHudSnapshot(worldRef.current);
+    const sig = `${snap.phase}|${snap.outcome}|${snap.score}|${snap.hp}|${snap.combo}|${Math.round(snap.comboRatio * 20)}|${snap.wave}|${snap.scannedCount}|${snap.totalPlanets}|${Math.round(snap.dashReadyRatio * 20)}|${snap.rapidTimer.toFixed(1)}|${snap.spreadTimer.toFixed(1)}|${snap.activeNode?.id ?? ""}|${snap.activeNode ? Math.round(snap.activeNode.scanProgress * 40) : 0}`;
+    if (!force && sig === prevHudSigRef.current) return;
+    prevHudSigRef.current = sig;
+    setHud(snap);
+    if (snap.bestScore > bestScoreSavedRef.current) {
+      bestScoreSavedRef.current = snap.bestScore;
+      setBestScore(snap.bestScore);
+      saveBestScore(snap.bestScore);
     }
-    asteroidsRef.current = [...asteroidsRef.current, ...list];
-  };
+  }, []);
 
-  const createMeshExplosion = (x: number, y: number, color: string, count = 24) => {
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 8 + 2;
-
-      const shardVertices = [
-        { x: -1, y: -1 },
-        { x: 1, y: -1 },
-        { x: 1, y: 1 },
-        { x: -1, y: 1 },
-      ];
-
-      particlesRef.current.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        size: Math.random() * 4 + 3,
-        life: 0,
-        maxLife: Math.random() * 25 + 15,
-        color,
-        alpha: 1,
-        rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.2,
-        vertices: shardVertices,
-      });
-    }
-  };
-
-  const fireLaser = (targetWorldX?: number, targetWorldY?: number) => {
-    const now = Date.now();
-    if (now - lastShotTimeRef.current < 120) return;
-    lastShotTimeRef.current = now;
-
-    const p = playerPosRef.current;
-    let angle = p.angle;
-
-    if (targetWorldX !== undefined && targetWorldY !== undefined) {
-      angle = Math.atan2(targetWorldY - p.y, targetWorldX - p.x);
-      p.angle = angle;
-    }
-
-    lasersRef.current.push({
-      id: Math.random().toString(),
-      x: p.x + Math.cos(angle) * 24,
-      y: p.y + Math.sin(angle) * 24,
-      vx: Math.cos(angle) * 22,
-      vy: Math.sin(angle) * 22,
-      life: 0,
-      maxLife: 55,
-    });
-  };
-
+  // Keep synced if initialProjects prop changes
   useEffect(() => {
-    if (!isOpen) return;
+    if (!initialProjects || initialProjects.length === 0) return;
+    const mapped = mapServerProjectsToPlanets(initialProjects);
+    if (mapped.length === 0) return;
+    projectsRef.current = mapped;
+    isLiveProjectsRef.current = true;
+    if (worldRef.current.phase === "title") {
+      worldRef.current.nodes = createPlanetNodes(mapped);
+      emitHud(true);
+    }
+  }, [emitHud, initialProjects]);
 
-    scoreRef.current = 0;
-    setScore(0);
-    generateStars();
+  // If no server projects were passed via props, read them from /api/projects
+  useEffect(() => {
+    if (!isOpen || isLiveProjectsRef.current) return;
 
-    let isMounted = true;
-    const loadProjects = async () => {
+    let cancelled = false;
+    const loadServerGames = async () => {
       try {
-        const res = await fetch("/api/projects");
-        const data: Project[] = res.ok ? await res.json() : [];
+        const res = await fetch("/api/projects", { cache: "no-store" });
+        if (!res.ok) return;
+        const data: ServerProject[] = await res.json();
+        if (cancelled || !Array.isArray(data) || data.length === 0) return;
 
-        if (isMounted) {
-          const padding = 400;
-          nodesRef.current = data.map((proj, idx) => {
-            const radius = Math.random() * 18 + 32;
-            return {
-              id: proj.slug,
-              slug: proj.slug,
-              title: proj.title,
-              category: proj.engine || "System",
-              x: Math.random() * (MAP_SIZE.width - padding * 2) + padding,
-              y: Math.random() * (MAP_SIZE.height - padding * 2) + padding,
-              color: NODE_COLORS[idx % NODE_COLORS.length],
-              desc: proj.tagline || proj.description || "",
-              tags: proj.technologies || [],
-              raw: proj,
-              radius,
-              gravityRadius: radius * 8.5,
-              orbitRadius: radius * 3.2,
-              mass: 1.2,
-              hasRing: Math.random() > 0.4,
-              ringAngle: (Math.random() - 0.5) * 0.8,
-              ringColor: NODE_COLORS[(idx + 2) % NODE_COLORS.length],
-              glitchTimer: 0,
-            };
-          });
+        const mapped = mapServerProjectsToPlanets(data);
+        if (mapped.length === 0) return;
 
-          spawnAsteroids(26);
-          setLoading(false);
+        projectsRef.current = mapped;
+        isLiveProjectsRef.current = true;
+        setFetchedLive(true);
+
+        const w = worldRef.current;
+        if (w.phase === "title") {
+          w.nodes = createPlanetNodes(mapped);
+          emitHud(true);
+        } else if (w.phase === "playing" && w.nodes.every((n) => !n.scanned)) {
+          // Seamless swap if player clicked PLAY before fetch finished & hasn't scanned yet
+          w.nodes = createPlanetNodes(mapped);
+          w.activeNodeId = null;
+          emitHud(true);
         }
       } catch {
-        if (isMounted) setLoading(false);
+        // Keep built-in showcase planets gracefully if API is unreachable
       }
     };
 
-    loadProjects();
+    loadServerGames();
     return () => {
-      isMounted = false;
+      cancelled = true;
     };
-  }, [isOpen]);
+  }, [emitHud, isOpen]);
 
+  const startGame = useCallback(() => {
+    chiptuneAudio.unlock();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    keysRef.current.clear();
+    pointerDownRef.current = false;
+    touchFireRef.current = false;
+    touchStickRef.current = { x: 0, y: 0 };
+    dashQueueRef.current = false;
+    setDossier(null);
+    dossierOpenRef.current = false;
+
+    resetWorldForPlay(worldRef.current, projectsRef.current);
+    syncBodyState("playing");
+    emitHud(true);
+    canvasRef.current?.focus();
+  }, [emitHud, syncBodyState]);
+
+  const togglePause = useCallback(() => {
+    const w = worldRef.current;
+    if (w.phase === "playing") {
+      w.phase = "paused";
+      keysRef.current.clear();
+      pointerDownRef.current = false;
+      touchFireRef.current = false;
+      syncBodyState("paused");
+      emitHud(true);
+    } else if (w.phase === "paused") {
+      w.phase = "playing";
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
+      syncBodyState("playing");
+      emitHud(true);
+      canvasRef.current?.focus();
+    }
+  }, [emitHud, syncBodyState]);
+
+  const returnToTitle = useCallback(() => {
+    const best = Math.max(worldRef.current.bestScore, worldRef.current.score);
+    worldRef.current = createWorld(projectsRef.current, best);
+    setDossier(null);
+    dossierOpenRef.current = false;
+    syncBodyState("title");
+    emitHud(true);
+  }, [emitHud, syncBodyState]);
+
+  const toggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      chiptuneAudio.muted = next;
+      return next;
+    });
+  }, []);
+
+  const openDossier = useCallback(
+    (nodeId?: string) => {
+      const w = worldRef.current;
+      const targetId = nodeId ?? w.activeNodeId;
+      if (!targetId) return;
+      const node = w.nodes.find((n) => n.id === targetId);
+      if (!node) return;
+      if (w.phase === "playing") {
+        w.phase = "paused";
+        syncBodyState("paused");
+      }
+      keysRef.current.clear();
+      pointerDownRef.current = false;
+      touchFireRef.current = false;
+      setDossier({
+        id: node.id,
+        project: node.raw,
+        biome: node.biome,
+        planetSeed: node.planetSeed,
+        color: node.color,
+        scanned: node.scanned,
+        hasNextUnscanned: w.nodes.some((n) => !n.scanned && n.id !== node.id),
+      });
+      dossierOpenRef.current = true;
+      emitHud(true);
+    },
+    [emitHud, syncBodyState]
+  );
+
+  const closeDossier = useCallback(() => {
+    setDossier(null);
+    dossierOpenRef.current = false;
+    if (worldRef.current.phase === "paused") {
+      worldRef.current.phase = "playing";
+      syncBodyState("playing");
+      emitHud(true);
+      canvasRef.current?.focus();
+    }
+  }, [emitHud, syncBodyState]);
+
+  const warpToNextPlanet = useCallback(() => {
+    const w = worldRef.current;
+    const currentId = dossier?.id ?? null;
+    const nextNode =
+      w.nodes.find((n) => !n.scanned && n.id !== currentId) ||
+      w.nodes.find((n) => n.id !== currentId);
+    if (!nextNode) {
+      closeDossier();
+      return;
+    }
+    w.player.x = nextNode.x + nextNode.orbitRadius + 10;
+    w.player.y = nextNode.y;
+    w.player.vx = 0;
+    w.player.vy = 0;
+    w.player.angle = Math.PI;
+    w.player.invulnTimer = 1.5;
+    w.camera.x = nextNode.x;
+    w.camera.y = nextNode.y;
+    w.activeNodeId = nextNode.id;
+    closeDossier();
+  }, [closeDossier, dossier?.id]);
+
+  // Mount simulation loop once so React HUD updates never tear down the canvas
   useEffect(() => {
     if (!isOpen) return;
+
+    bestScoreSavedRef.current = worldRef.current.bestScore;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("autostart") === "1") {
+      resetWorldForPlay(worldRef.current, projectsRef.current);
+      syncBodyState("playing");
+      emitHud(true);
+    } else {
+      syncBodyState("title");
+    }
 
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    // Disable anti-aliasing on canvas for crisp pixel rendering
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.imageSmoothingEnabled = false;
-    }
-
-    rendererRef.current = new GameRenderer(canvas);
+    const renderer = new PixelGameRenderer(canvas);
+    rendererRef.current = renderer;
 
     const handleResize = () => {
       const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      if (ctx) ctx.imageSmoothingEnabled = false;
-      rendererRef.current?.resize(canvas.width, canvas.height, dpr);
+      renderer.resize(rect.width, rect.height);
     };
 
     handleResize();
     const observer = new ResizeObserver(handleResize);
     observer.observe(container);
 
-    let frameId: number;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const code = e.code;
+      const key = e.key.toLowerCase();
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      physicsRef.current.setKeyPressed(e.key, true);
-      if (e.code === "Space") {
+      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) {
         e.preventDefault();
-        fireLaser();
       }
-      if (e.key === "Escape") onClose();
-      if (e.key.toLowerCase() === "e" && activeNodeIdRef.current) {
-        window.open(`/projects/${activeNodeIdRef.current}`, "_blank");
+
+      if (dossierOpenRef.current) return;
+
+      const w = worldRef.current;
+      if (w.phase === "title" && (code === "Enter" || code === "Space")) {
+        startGame();
+        return;
       }
-    };
 
-    const handleKeyUp = (e: KeyboardEvent) => {
-      physicsRef.current.setKeyPressed(e.key, false);
-    };
+      if (key === "m") {
+        toggleMute();
+        return;
+      }
 
-    const handlePointerDown = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).tagName !== "CANVAS") return;
-
-      const rect = canvas.getBoundingClientRect();
-      const mouseCanvasX = e.clientX - rect.left;
-      const mouseCanvasY = e.clientY - rect.top;
-
-      const renderer = rendererRef.current;
-      if (!renderer) return;
-
-      const { w: viewW, h: viewH } = renderer.getViewBounds();
-      const camera = cameraPosRef.current;
-
-      const worldX = camera.x + (mouseCanvasX - viewW / 2);
-      const worldY = camera.y + (mouseCanvasY - viewH / 2);
-
-      fireLaser(worldX, worldY);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("keyup", handleKeyUp);
-    window.addEventListener("mousedown", handlePointerDown);
-
-    const loop = () => {
-      const renderer = rendererRef.current;
-      const physics = physicsRef.current;
-      const player = playerPosRef.current;
-      const camera = cameraPosRef.current;
-
-      if (renderer) {
-        const { w: viewW, h: viewH } = renderer.getViewBounds();
-
-        physics.updatePlayerPhysics(player, nodesRef.current);
-        physics.updateCamera(player, camera, viewW, viewH);
-
-        lasersRef.current.forEach((l) => {
-          l.x += l.vx;
-          l.y += l.vy;
-          l.life++;
-        });
-        lasersRef.current = lasersRef.current.filter((l) => l.life < l.maxLife);
-
-        asteroidsRef.current.forEach((a) => {
-          a.x += a.vx;
-          a.y += a.vy;
-          a.rotation += a.vRot;
-
-          if (a.x < 0) a.x = MAP_SIZE.width;
-          if (a.x > MAP_SIZE.width) a.x = 0;
-          if (a.y < 0) a.y = MAP_SIZE.height;
-          if (a.y > MAP_SIZE.height) a.y = 0;
-        });
-
-        particlesRef.current.forEach((p) => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rotation += p.vRot;
-          p.life++;
-          p.alpha = Math.max(0, 1 - p.life / p.maxLife);
-        });
-        particlesRef.current = particlesRef.current.filter((p) => p.life < p.maxLife);
-
-        // Collisions
-        lasersRef.current.forEach((laser) => {
-          asteroidsRef.current.forEach((ast, index) => {
-            const dist = Math.hypot(laser.x - ast.x, laser.y - ast.y);
-            if (dist < ast.radius) {
-              laser.life = laser.maxLife;
-              createMeshExplosion(ast.x, ast.y, ast.color, 24);
-              camera.shake = Math.min(22, camera.shake + 8);
-              addScore(ast.points);
-              asteroidsRef.current.splice(index, 1);
-            }
-          });
-        });
-
-        const playerRadius = 18;
-        asteroidsRef.current.forEach((ast, index) => {
-          const dist = Math.hypot(player.x - ast.x, player.y - ast.y);
-          if (dist < ast.radius + playerRadius) {
-            camera.shake = 24;
-            createMeshExplosion(ast.x, ast.y, ast.color, 28);
-
-            const bumpAngle = Math.atan2(player.y - ast.y, player.x - ast.x);
-            player.vx += Math.cos(bumpAngle) * 12;
-            player.vy += Math.sin(bumpAngle) * 12;
-
-            addScore(Math.round(ast.points / 2));
-            asteroidsRef.current.splice(index, 1);
-          }
-        });
-
-        if (asteroidsRef.current.length < 10) {
-          spawnAsteroids(6);
+      if (key === "p" || code === "Escape") {
+        if (w.phase === "playing" || w.phase === "paused") {
+          togglePause();
+        } else if (code === "Escape" && onClose) {
+          onClose();
         }
+        return;
+      }
 
-        let nearestId: string | null = null;
-        let nearestNode: GameNode | null = null;
+      if (key === "r" && (w.phase === "playing" || w.phase === "paused" || w.phase === "gameover")) {
+        startGame();
+        return;
+      }
 
-        nodesRef.current.forEach((n) => {
-          const dist = Math.hypot(player.x - n.x, player.y - n.y);
-          if (dist < n.orbitRadius + 40) {
-            nearestId = n.id;
-            nearestNode = n;
-          }
-        });
+      if (key === "e" && w.phase === "playing" && w.activeNodeId) {
+        openDossier(w.activeNodeId);
+        return;
+      }
 
-        if (activeNodeIdRef.current !== nearestId) {
-          activeNodeIdRef.current = nearestId;
-          setActiveNode(nearestNode);
-        }
+      if (code === "ShiftLeft" || code === "ShiftRight" || key === "k") {
+        dashQueueRef.current = true;
+      }
 
-        renderer.clear();
-        renderer.beginCameraTransform(camera);
-        renderer.drawSciFiBackground(starsRef.current, nodesRef.current);
-        renderer.drawGrid();
-        renderer.drawGravityFields(nodesRef.current, player);
-        renderer.drawParticles(particlesRef.current);
-        renderer.drawLasers(lasersRef.current);
-        renderer.drawAsteroids(asteroidsRef.current);
-        renderer.drawNodes(nodesRef.current, activeNodeIdRef.current);
-        renderer.drawPlayer(player);
-        renderer.endCameraTransform();
+      keysRef.current.add(code);
+    };
 
-        renderer.drawUIOverlay(nodesRef.current, player);
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current.delete(e.code);
+    };
+
+    const clearInputs = () => {
+      keysRef.current.clear();
+      pointerDownRef.current = false;
+      touchFireRef.current = false;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) clearInputs();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", clearInputs);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    let lastTime = performance.now();
+    let frameId = 0;
+
+    const loop = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      const w = worldRef.current;
+      const keys = keysRef.current;
+
+      let moveX = 0;
+      let moveY = 0;
+      if (keys.has("KeyA") || keys.has("ArrowLeft")) moveX -= 1;
+      if (keys.has("KeyD") || keys.has("ArrowRight")) moveX += 1;
+      if (keys.has("KeyW") || keys.has("ArrowUp")) moveY -= 1;
+      if (keys.has("KeyS") || keys.has("ArrowDown")) moveY += 1;
+
+      let aimWorldX: number | null = null;
+      let aimWorldY: number | null = null;
+      if (pointerDownRef.current && pointerCssRef.current) {
+        const rect = canvas.getBoundingClientRect();
+        const worldPt = renderer.screenToWorld(
+          pointerCssRef.current.x,
+          pointerCssRef.current.y,
+          rect.width,
+          rect.height,
+          w
+        );
+        aimWorldX = worldPt.x;
+        aimWorldY = worldPt.y;
+      }
+
+      const input: InputState = {
+        moveX,
+        moveY,
+        touchX: touchStickRef.current.x,
+        touchY: touchStickRef.current.y,
+        fireHeld:
+          keys.has("Space") ||
+          keys.has("KeyJ") ||
+          pointerDownRef.current ||
+          touchFireRef.current,
+        dashJustPressed: dashQueueRef.current,
+        aimWorldX,
+        aimWorldY,
+        autoAimEnabled: !pointerDownRef.current,
+      };
+      dashQueueRef.current = false;
+
+      const prevPhase = w.phase;
+      const events = stepWorld(w, input, dt);
+      chiptuneAudio.playEvents(events);
+      renderer.render(w, dt);
+
+      if (w.phase !== prevPhase) {
+        syncBodyState(w.phase);
+        emitHud(true);
+      } else if (w.phase === "playing") {
+        emitHud(false);
       }
 
       frameId = requestAnimationFrame(loop);
     };
 
-    loop();
+    frameId = requestAnimationFrame(loop);
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
-      window.removeEventListener("mousedown", handlePointerDown);
-      observer.disconnect();
       cancelAnimationFrame(frameId);
+      observer.disconnect();
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", clearInputs);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      if (typeof document !== "undefined") {
+        delete document.body.dataset.state;
+      }
     };
-  }, [isOpen, loading, onClose]);
+  }, [emitHud, isOpen, onClose, openDossier, startGame, syncBodyState, toggleMute, togglePause]);
+
+  if (!isOpen) return null;
+
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (worldRef.current.phase !== "playing" || e.pointerType === "touch") return;
+    chiptuneAudio.unlock();
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerCssRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    pointerDownRef.current = true;
+  };
+
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!pointerDownRef.current || e.pointerType === "touch") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerCssRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  const handleCanvasPointerUp = () => {
+    pointerDownRef.current = false;
+  };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-[#05030a] flex flex-col p-2 sm:p-4 select-none font-mono"
-        >
-          {/* Main Pixel-Cut Cabinet Frame */}
-          <div
-            style={PIXEL_BOX_LG}
-            className="relative flex-1 w-full h-full bg-[#090612] border-4 border-cyan-400 flex flex-col shadow-[6px_6px_0px_#083344]"
-          >
-            {/* Top Arcade HUD */}
-            <div className="flex justify-between items-center px-3 sm:px-5 py-2.5 bg-[#110b22] border-b-4 border-cyan-400 text-xs z-10 shrink-0">
-              <div className="flex items-center gap-2.5 text-cyan-300">
-                <div
-                  style={PIXEL_BTN}
-                  className="bg-cyan-400 p-1.5 text-[#090612] shadow-[2px_2px_0px_#083344]"
-                >
-                  <Gamepad2 className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <span className="tracking-widest font-black hidden sm:inline text-sm drop-shadow-[2px_2px_0px_#083344]">
-                  SPACE ARENA
+    <div
+      ref={containerRef}
+      className="space-arena-scope fixed inset-0 z-50 w-full h-[100dvh] overflow-hidden bg-[#0d0a1a] select-none touch-none"
+      data-testid="game-arena-root"
+    >
+      {/* Isolated Full-Bleed Pixel Canvas */}
+      <canvas
+        ref={canvasRef}
+        tabIndex={0}
+        data-testid="game-canvas"
+        onPointerDown={handleCanvasPointerDown}
+        onPointerMove={handleCanvasPointerMove}
+        onPointerUp={handleCanvasPointerUp}
+        onPointerLeave={handleCanvasPointerUp}
+        onPointerCancel={handleCanvasPointerUp}
+        className="pixelated block w-full h-full cursor-crosshair focus:outline-none"
+      />
+
+      {/* Crisp subtle CRT scanlines (pointer pass-through) */}
+      <div
+        aria-hidden="true"
+        className="crt-scanlines pointer-events-none fixed inset-0 z-10 opacity-45"
+      />
+
+      {/* TITLE SCREEN OVERLAY (Live World Parallax Showcase behind!) */}
+      {hud.phase === "title" && (
+        <div className="fixed inset-0 z-20 flex flex-col items-center justify-between px-4 py-8 sm:py-12 pointer-events-none">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Exit Space Arena"
+              className="pointer-events-auto pixel-btn fixed top-3 right-3 sm:top-4 sm:right-4 p-2 bg-[#d93654] border-2 border-[#fff8e7] text-[#fff8e7] cursor-pointer"
+            >
+              <X className="w-4 h-4 stroke-[3]" />
+            </button>
+          )}
+
+          <div className="flex flex-col items-center gap-3 mt-4 sm:mt-8">
+            <div className="animate-pixel-bob">
+              <PixelTitleEmblem />
+            </div>
+            <p className="text-xs sm:text-sm text-[#e8e3f5] tracking-widest pixel-text-shadow text-center">
+              Explore · Blast · Survive
+            </p>
+            {isLiveProjects && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#161028]/85 border-2 border-[#5ce6a0] text-[10px] sm:text-xs text-[#5ce6a0] tracking-wider pixel-text-shadow">
+                <PixelPlanetIcon color="#5ce6a0" />
+                <span>{planetCount} Game Worlds Online</span>
+              </div>
+            )}
+          </div>
+
+          <div className="pointer-events-auto flex flex-col items-center gap-4 mb-2">
+            <button
+              type="button"
+              data-start="true"
+              onClick={startGame}
+              className="pixel-btn px-10 py-4 bg-[#ffd166] border-4 border-[#fff8e7] text-[#070411] text-base sm:text-lg font-bold tracking-widest cursor-pointer"
+              style={{ fontFamily: "var(--font-pixel-display)" }}
+            >
+              PLAY
+            </button>
+
+            <div className="flex items-center gap-4 text-xs text-[#b4b2cc] pixel-text-shadow">
+              {bestScore > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-[#ffd166] tabular-nums">
+                  <Trophy className="w-3.5 h-3.5" /> Best {String(bestScore).padStart(5, "0")}
                 </span>
-                <span className="sm:hidden font-black text-xs">ARENA</span>
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div
-                  style={PIXEL_BTN}
-                  className="flex items-center gap-1.5 text-emerald-300 bg-[#06241b] border-2 border-emerald-400 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tracking-wider shadow-[3px_3px_0px_#02120d]"
-                >
-                  <Activity className="w-3.5 h-3.5 animate-pulse text-emerald-400" />
-                  <span className="hidden xs:inline">ONLINE</span>
-                </div>
-
-                <div
-                  style={PIXEL_BTN}
-                  className="flex items-center gap-1.5 text-yellow-300 bg-[#2b2004] border-2 border-yellow-400 px-2.5 py-1 text-[10px] sm:text-[11px] font-black tracking-wider shadow-[3px_3px_0px_#140f01]"
-                >
-                  <Trophy className="w-3.5 h-3.5 text-yellow-400" />
-                  <span>{String(score).padStart(5, "0")}</span>
-                </div>
-              </div>
-
-              <button
-                onClick={onClose}
-                style={PIXEL_BTN}
-                aria-label="Close Arena"
-                className="p-1.5 bg-rose-500 border-2 border-rose-200 text-white hover:bg-rose-400 active:translate-y-[2px] active:shadow-none shadow-[3px_3px_0px_#4c0519] transition-all cursor-pointer"
-              >
-                <X className="w-4 h-4 stroke-[3]" />
-              </button>
-            </div>
-
-            {/* Viewport with CRT Scanline Overlay */}
-            <div ref={containerRef} className="relative flex-1 w-full h-full overflow-hidden bg-[#05030a]">
-              {loading ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-cyan-300 tracking-widest bg-[#05030a]">
-                  <div
-                    style={PIXEL_BTN}
-                    className="bg-cyan-400 p-3 text-[#05030a] animate-bounce shadow-[4px_4px_0px_#083344]"
-                  >
-                    <Zap className="w-6 h-6 stroke-[2.5]" />
-                  </div>
-                  <span className="font-black text-sm animate-pulse drop-shadow-[2px_2px_0px_#083344]">
-                    INSERT COIN // LOADING...
-                  </span>
-                </div>
-              ) : (
-                <canvas
-                  ref={canvasRef}
-                  style={{ imageRendering: "pixelated" }}
-                  className="block w-full h-full cursor-crosshair"
-                />
               )}
-
-              {/* Subtle Retro CRT Scanlines */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 opacity-20"
-                style={{
-                  background:
-                    "repeating-linear-gradient(0deg, transparent, transparent 2px, #000 2px, #000 4px)",
-                }}
-              />
-
-              {/* Pixel-Cut Target Node Card */}
-              {activeNode && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  style={PIXEL_BOX_LG}
-                  className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-[400px] bg-[#120b24]/95 border-4 border-cyan-400 p-4 sm:p-5 text-white z-20 shadow-[6px_6px_0px_#000000]"
-                >
-                  {/* Header Strip */}
-                  <div className="flex items-center justify-between mb-2 border-b-2 border-cyan-500/40 pb-1.5">
-                    <span className="text-[10px] text-yellow-300 font-black tracking-widest flex items-center gap-1.5">
-                      <span className="inline-block w-2 h-2 bg-yellow-300 animate-ping" />
-                      TARGET_LOCKED
-                    </span>
-                    <span className="text-[10px] text-cyan-300 font-bold">[E] OPEN</span>
-                  </div>
-
-                  <h3 className="text-lg sm:text-xl font-black text-cyan-300 uppercase tracking-wide mb-2 drop-shadow-[2px_2px_0px_#083344]">
-                    {activeNode.title}
-                  </h3>
-
-                  <p className="text-xs text-zinc-200 leading-relaxed mb-3 line-clamp-3">
-                    {activeNode.desc ||
-                      "High-priority orbital system node mapped to target architecture database."}
-                  </p>
-
-                  {activeNode.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mb-4 pt-2 border-t-2 border-dashed border-cyan-800">
-                      {activeNode.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          style={PIXEL_BTN}
-                          className="text-[9px] font-black text-cyan-200 bg-[#082230] border border-cyan-400 px-2 py-0.5 tracking-wider uppercase"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <a
-                    href={`/projects/${activeNode.slug}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={PIXEL_BTN}
-                    className="flex items-center justify-center gap-2 py-2.5 bg-cyan-400 border-2 border-cyan-100 text-[#05030a] font-black hover:bg-yellow-300 hover:border-white active:translate-y-[2px] active:shadow-none transition-all text-xs tracking-widest shadow-[4px_4px_0px_#083344]"
-                  >
-                    INSPECT PLANET <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
-                  </a>
-                </motion.div>
-              )}
-            </div>
-
-            {/* Retro Pixel Mobile D-Pad & Fire Button */}
-            <div className="lg:hidden p-3 bg-[#110b22] border-t-4 border-cyan-400 flex justify-between items-center z-10 shrink-0">
-              <div className="grid grid-cols-3 gap-1.5">
-                <div />
-                <button
-                  style={PIXEL_BTN}
-                  onPointerDown={() => physicsRef.current.setTouchDirection(0, -1)}
-                  onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
-                >
-                  <ArrowUp className="w-5 h-5 stroke-[3]" />
-                </button>
-                <div />
-                <button
-                  style={PIXEL_BTN}
-                  onPointerDown={() => physicsRef.current.setTouchDirection(-1, 0)}
-                  onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
-                >
-                  <ArrowLeft className="w-5 h-5 stroke-[3]" />
-                </button>
-                <button
-                  style={PIXEL_BTN}
-                  onPointerDown={() => physicsRef.current.setTouchDirection(0, 1)}
-                  onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
-                >
-                  <ArrowDown className="w-5 h-5 stroke-[3]" />
-                </button>
-                <button
-                  style={PIXEL_BTN}
-                  onPointerDown={() => physicsRef.current.setTouchDirection(1, 0)}
-                  onPointerUp={() => physicsRef.current.setTouchDirection(0, 0)}
-                  onPointerCancel={() => physicsRef.current.setTouchDirection(0, 0)}
-                  className="w-11 h-11 bg-cyan-950 border-2 border-cyan-400 flex items-center justify-center text-cyan-300 active:bg-cyan-400 active:text-[#05030a] active:translate-y-[2px] shadow-[3px_3px_0px_#000]"
-                >
-                  <ArrowRight className="w-5 h-5 stroke-[3]" />
-                </button>
-              </div>
-
               <button
-                style={PIXEL_BTN}
-                onClick={() => fireLaser()}
-                className="px-6 h-12 bg-rose-500 border-2 border-rose-200 flex items-center justify-center text-white font-black tracking-widest active:bg-rose-400 active:translate-y-[2px] active:shadow-none shadow-[4px_4px_0px_#4c0519] transition-all"
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? "Unmute sound" : "Mute sound"}
+                className="sa-plain-btn inline-flex items-center gap-1.5 text-[#e8e3f5] hover:text-[#ffd166] cursor-pointer px-2 py-1"
               >
-                <Crosshair className="w-5 h-5 mr-1.5 stroke-[2.5]" /> FIRE
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                <span>{muted ? "Sound Off" : "Sound On"}</span>
               </button>
             </div>
           </div>
-        </motion.div>
+
+          <div className="text-[10px] sm:text-xs text-[#b4b2cc] tracking-wide pixel-text-shadow text-center">
+            <span className="hidden sm:inline">
+              WASD / Arrows Move · Space / Click Fire · Shift Dash · E Scan · P Pause
+            </span>
+            <span className="sm:hidden">Drag Joystick · Hold Fire · Tap Dash</span>
+          </div>
+        </div>
       )}
-    </AnimatePresence>
+
+      {/* ACTIVE PLAYING HUD */}
+      {(hud.phase === "playing" || hud.phase === "paused") && (
+        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-2.5 sm:p-4 pt-[max(0.625rem,env(safe-area-inset-top))]">
+          {/* Top Perimeter Row */}
+          <div className="flex items-start justify-between gap-2">
+            {/* Top-Left: Vitality Shields + Score + Combo */}
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                <div
+                  className="flex items-center gap-0.5 sm:gap-1"
+                  aria-label={`Shields ${hud.hp} of ${hud.maxHp}`}
+                >
+                  {Array.from({ length: hud.maxHp }).map((_, i) => (
+                    <PixelShieldPip key={i} filled={i < hud.hp} />
+                  ))}
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span
+                    className="text-sm sm:text-xl font-bold text-[#ffd166] pixel-text-shadow tabular-nums leading-none"
+                    data-testid="hud-score"
+                  >
+                    {String(hud.score).padStart(5, "0")}
+                  </span>
+                </div>
+              </div>
+
+              {hud.combo > 1 && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] sm:text-xs font-bold text-[#4deeea] pixel-text-shadow tabular-nums">
+                    x{hud.combo}
+                  </span>
+                  <div className="w-20 sm:w-28 h-2 bg-[#070411] border border-[#4deeea]">
+                    <div
+                      className="h-full bg-[#ffd166]"
+                      style={{ width: `${Math.round(hud.comboRatio * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {(hud.spreadTimer > 0 || hud.rapidTimer > 0) && (
+                <div className="flex items-center gap-2 text-[10px] font-bold pixel-text-shadow">
+                  {hud.spreadTimer > 0 && (
+                    <span className="text-[#4deeea] tabular-nums">
+                      SPREAD {hud.spreadTimer.toFixed(1)}s
+                    </span>
+                  )}
+                  {hud.rapidTimer > 0 && (
+                    <span className="text-[#ffd166] tabular-nums">
+                      RAPID {hud.rapidTimer.toFixed(1)}s
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Top-Right: Planets Progress + Wave + Utility Icon Buttons */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex items-center gap-2.5 text-[10px] sm:text-xs font-bold pixel-text-shadow tabular-nums">
+                <span
+                  className="inline-flex items-center gap-1 text-[#5ce6a0]"
+                  data-testid="hud-planets"
+                >
+                  <PixelPlanetIcon color="#5ce6a0" />
+                  {hud.scannedCount}/{hud.totalPlanets}
+                </span>
+                <span className="hidden sm:inline text-[#e8e3f5]">W{hud.wave}</span>
+                <span className="hidden lg:inline-flex items-center gap-1 text-[#b4b2cc]">
+                  <PixelBoltIcon className="w-3.5 h-3.5" />
+                  <span className="w-10 h-2 bg-[#070411] border border-[#6f698a] inline-block">
+                    <span
+                      className="block h-full bg-[#5ce6a0]"
+                      style={{ width: `${Math.round(hud.dashReadyRatio * 100)}%` }}
+                    />
+                  </span>
+                </span>
+              </div>
+
+              <div className="pointer-events-auto flex items-center gap-1.5">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    toggleMute();
+                  }}
+                  aria-label={muted ? "Unmute sound" : "Mute sound"}
+                  className="pixel-btn p-1.5 sm:p-2 bg-[#1e1535] border-2 border-[#b4b2cc] text-[#fff8e7] cursor-pointer"
+                >
+                  {muted ? (
+                    <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  ) : (
+                    <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    togglePause();
+                  }}
+                  aria-label={hud.phase === "paused" ? "Resume game" : "Pause game"}
+                  className="pixel-btn p-1.5 sm:p-2 bg-[#1e1535] border-2 border-[#4deeea] text-[#4deeea] cursor-pointer"
+                >
+                  {hud.phase === "paused" ? (
+                    <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  ) : (
+                    <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    startGame();
+                  }}
+                  aria-label="Restart game"
+                  className="pixel-btn p-1.5 sm:p-2 bg-[#1e1535] border-2 border-[#ffd166] text-[#ffd166] cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                </button>
+                {onClose && (
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      onClose();
+                    }}
+                    aria-label="Exit Space Arena"
+                    className="pixel-btn p-1.5 sm:p-2 bg-[#d93654] border-2 border-[#fff8e7] text-[#fff8e7] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile compact planet scan indicator */}
+          {hud.activeNode && hud.phase === "playing" && !dossier && (
+            <div className="lg:hidden pointer-events-auto self-start mt-2 mb-auto pixel-panel animate-pixel-pop w-[200px] px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2 text-[9px] font-bold">
+                <span className="truncate" style={{ color: hud.activeNode.color }}>
+                  {hud.activeNode.title}
+                </span>
+                <span className="text-[#ffd166] tabular-nums shrink-0">
+                  {hud.activeNode.scanned
+                    ? "OK"
+                    : `${Math.round(hud.activeNode.scanProgress * 100)}%`}
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 w-full bg-[#070411] border border-[#383052]">
+                <div
+                  className="h-full transition-[width] duration-75"
+                  style={{
+                    width: `${Math.round(hud.activeNode.scanProgress * 100)}%`,
+                    backgroundColor: hud.activeNode.scanned ? "#5ce6a0" : "#ffd166",
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Desktop Contextual Planet Lock Banner (bottom-left) */}
+          {hud.activeNode && hud.phase === "playing" && !dossier && (
+            <div className="hidden lg:block pointer-events-auto self-start mb-1 pixel-panel animate-pixel-pop w-[320px] p-3">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[10px] font-bold text-[#ffd166] truncate">
+                  {hud.activeNode.scanned ? "Planet Scanned" : "Scanning Planet"}
+                </span>
+                <span className="text-[10px] text-[#b4b2cc] tabular-nums shrink-0">
+                  {Math.round(hud.activeNode.scanProgress * 100)}%
+                </span>
+              </div>
+
+              <div className="h-2 w-full bg-[#070411] border border-[#383052] mb-2">
+                <div
+                  className="h-full transition-[width] duration-75"
+                  style={{
+                    width: `${Math.round(hud.activeNode.scanProgress * 100)}%`,
+                    backgroundColor: hud.activeNode.scanned ? "#5ce6a0" : "#ffd166",
+                  }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h3
+                    className="text-sm font-bold truncate pixel-text-shadow"
+                    style={{ color: hud.activeNode.color }}
+                  >
+                    {hud.activeNode.title}
+                  </h3>
+                  <p className="text-[10px] text-[#b4b2cc] truncate">
+                    {hud.activeNode.category}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => openDossier(hud.activeNode?.id)}
+                  className="pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#4deeea] border-2 border-[#fff8e7] text-[#070411] text-[10px] font-bold shrink-0 cursor-pointer whitespace-nowrap"
+                >
+                  <Eye className="w-3 h-3 stroke-[2.5]" />
+                  <span>Inspect</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Mobile Touch Controls */}
+      {hud.phase === "playing" && !dossier && (
+        <MobileControls
+          onJoystickChange={(x, y) => {
+            touchStickRef.current.x = x;
+            touchStickRef.current.y = y;
+          }}
+          onFireChange={(held) => {
+            chiptuneAudio.unlock();
+            touchFireRef.current = held;
+          }}
+          onDashPress={() => {
+            chiptuneAudio.unlock();
+            dashQueueRef.current = true;
+          }}
+          dashReadyRatio={hud.dashReadyRatio}
+          canInspect={Boolean(hud.activeNode)}
+          onInspect={() => openDossier(hud.activeNode?.id)}
+        />
+      )}
+
+      {/* PAUSE MODAL */}
+      {hud.phase === "paused" && !dossier && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#070411]/72"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Game paused"
+        >
+          <div className="pixel-panel animate-pixel-pop w-full max-w-xs p-6 text-center">
+            <h2 className="sa-display-heading font-bold text-[#ffd166] pixel-text-shadow mb-5">
+              PAUSED
+            </h2>
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={togglePause}
+                className="pixel-btn w-full py-3 bg-[#5ce6a0] border-2 border-[#fff8e7] text-[#070411] text-xs font-bold cursor-pointer"
+              >
+                Resume
+              </button>
+              <button
+                type="button"
+                onClick={startGame}
+                className="pixel-btn w-full py-3 bg-[#4deeea] border-2 border-[#fff8e7] text-[#070411] text-xs font-bold cursor-pointer"
+              >
+                Restart
+              </button>
+              <button
+                type="button"
+                onClick={returnToTitle}
+                className="pixel-btn w-full py-3 bg-[#383052] border-2 border-[#b4b2cc] text-[#fff8e7] text-xs font-bold cursor-pointer"
+              >
+                Title Screen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VICTORY / GAME OVER MODAL */}
+      {hud.phase === "gameover" && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#070411]/78"
+          role="dialog"
+          aria-modal="true"
+          aria-label={hud.outcome === "victory" ? "Sector Clear" : "Game Over"}
+        >
+          <div
+            className={`${
+              hud.outcome === "victory" ? "pixel-panel-gold" : "pixel-panel"
+            } animate-pixel-pop w-full max-w-sm p-6 text-center`}
+          >
+            <div className="flex justify-center mb-3">
+              {hud.outcome === "victory" ? (
+                <Trophy className="w-10 h-10 text-[#ffd166]" />
+              ) : (
+                <Zap className="w-10 h-10 text-[#ff5d73]" />
+              )}
+            </div>
+            <h2
+              className={`sa-display-heading font-bold pixel-text-shadow mb-2 ${
+                hud.outcome === "victory" ? "text-[#ffd166]" : "text-[#ff5d73]"
+              }`}
+            >
+              {hud.outcome === "victory" ? "SECTOR CLEAR" : "GAME OVER"}
+            </h2>
+            <p className="text-xs text-[#b4b2cc] mb-5">
+              {hud.outcome === "victory"
+                ? "All game worlds mapped and scanned."
+                : `Reached Wave ${hud.wave} with ${hud.scannedCount}/${hud.totalPlanets} planets scanned.`}
+            </p>
+
+            <div className="grid grid-cols-3 gap-2 mb-5 pt-3 pb-3 border-y-2 border-dashed border-[#383052] tabular-nums">
+              <div>
+                <div className="text-[10px] text-[#b4b2cc]">Score</div>
+                <div className="text-sm sm:text-base font-bold text-[#ffd166]">{hud.score}</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-[#b4b2cc]">Best</div>
+                <div className="text-sm sm:text-base font-bold text-[#5ce6a0]">{hud.bestScore}</div>
+              </div>
+              <div>
+                <div className="text-[10px] text-[#b4b2cc]">Cleared</div>
+                <div className="text-sm sm:text-base font-bold text-[#4deeea]">
+                  {hud.asteroidsDestroyed + hud.enemiesDefeated}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                data-start="true"
+                onClick={startGame}
+                className="pixel-btn w-full py-3 bg-[#ffd166] border-2 border-[#fff8e7] text-[#070411] text-xs font-bold cursor-pointer"
+              >
+                {hud.outcome === "victory" ? "Play Again" : "Try Again"}
+              </button>
+              <button
+                type="button"
+                onClick={returnToTitle}
+                className="pixel-btn w-full py-2.5 bg-[#383052] border-2 border-[#b4b2cc] text-[#fff8e7] text-xs font-bold cursor-pointer"
+              >
+                Title Screen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* PLANET DOSSIER MODAL */}
+      {dossier && (
+        <PlanetDossierModal
+          project={dossier.project}
+          biome={dossier.biome}
+          planetSeed={dossier.planetSeed}
+          color={dossier.color}
+          scanned={dossier.scanned}
+          isLiveProject={isLiveProjects}
+          onClose={closeDossier}
+          onNextPlanet={warpToNextPlanet}
+          hasNextUnscanned={dossier.hasNextUnscanned}
+        />
+      )}
+    </div>
   );
 }

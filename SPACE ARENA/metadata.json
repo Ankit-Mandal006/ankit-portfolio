@@ -1,0 +1,6 @@
+{
+  "name": "Space Arena",
+  "description": "A retro pixel-art cosmic arena shooter and orbital planet explorer optimized for desktop and mobile.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
