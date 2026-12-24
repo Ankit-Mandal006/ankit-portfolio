@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Press_Start_2P } from "next/font/google";
 import { Download, ExternalLink, ArrowLeft, FileText } from "lucide-react";
+import { PixelBanner } from "@/components/ui/PixelBanner";
 
 const pixelFont = Press_Start_2P({
   subsets: ["latin"],
@@ -30,9 +31,17 @@ export default function ResumePage() {
 
   return (
     <main
-      className="min-h-screen max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-32 md:pt-40 pb-24 text-[#f6efe2] font-mono"
+      className="min-h-screen max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-28 md:pt-36 pb-24 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
+      {/* Full-bleed pixel-art WebP banner at the top */}
+      <PixelBanner
+        src="/WebP/4.webp"
+        alt="Animated curriculum vitae showcase"
+        objectPosition="50% 68%"
+        className="mb-10"
+      />
+
       {/* Top Pixel Header */}
       <section className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-5">
         <div className="min-w-0">

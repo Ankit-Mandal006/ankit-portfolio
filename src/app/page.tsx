@@ -6,6 +6,7 @@ import Skills from "@/components/home/Skills";
 import Education from "@/components/home/Education";
 import Experience from "@/components/home/Experience";
 import SectionContainer from "@/components/ui/SectionContainer";
+import { PixelBanner } from "@/components/ui/PixelBanner";
 
 export default function HomePage() {
   return (
@@ -24,8 +25,6 @@ export default function HomePage() {
         <Stats />
       </SectionContainer>
 
-      
-
       <SectionContainer>
         <Experience />
       </SectionContainer>
@@ -33,6 +32,12 @@ export default function HomePage() {
       <SectionContainer>
         <Education />
       </SectionContainer>
+
+      <PixelBanner
+        src="/WebP/1.webp"
+        alt="Animated skills showcase"
+        objectPosition="50% 68%"
+      />
 
       <SectionContainer>
         <Skills />
