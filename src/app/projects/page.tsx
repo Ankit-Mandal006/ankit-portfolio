@@ -21,13 +21,7 @@ export default async function ProjectsPage() {
 
   return (
     <main className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-28 md:pt-36 pb-24 text-[#f6efe2] font-mono">
-      {/* Full-bleed pixel-art WebP banner at the top */}
-      <PixelBanner
-        src="/WebP/5.webp"
-        alt="Animated projects showcase"
-        objectPosition="50% 68%"
-        className="mb-12"
-      />
+      
 
       {/* Header */}
       <section className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-5">
