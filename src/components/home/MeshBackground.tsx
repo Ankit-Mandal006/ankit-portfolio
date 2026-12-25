@@ -25,8 +25,9 @@ export default function MeshBackground() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
+    let isMobile = width < 768;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     canvas.width = width * dpr;
     canvas.height = height * dpr;
@@ -36,14 +37,20 @@ export default function MeshBackground() {
 
     ctx.scale(dpr, dpr);
 
-    const points: Point[] = Array.from({
-      length: 250,
-    }).map(() => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.25,
-      vy: (Math.random() - 0.5) * 0.25,
-    }));
+    // Lighter particle count on mobile (< 768px) to avoid heavy O(n^2) loops on phones;
+    // desktop (>= 768px) remains unchanged at 250 points / 180px link distance.
+    const createPoints = (w: number, h: number, mobile: boolean): Point[] =>
+      Array.from({
+        length: mobile ? 55 : 250,
+      }).map(() => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+      }));
+
+    let points: Point[] = createPoints(width, height, isMobile);
+    let maxDist = isMobile ? 115 : 180;
 
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
@@ -68,9 +75,9 @@ export default function MeshBackground() {
 
           const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (dist < 180) {
+          if (dist < maxDist) {
             const opacity =
-              0.12 * (1 - dist / 180);
+              0.12 * (1 - dist / maxDist);
 
             ctx.strokeStyle =
               `rgba(244,201,93,${opacity})`;
@@ -115,9 +122,15 @@ export default function MeshBackground() {
     const handleResize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
+      const nextIsMobile = width < 768;
 
-      const dpr =
-        window.devicePixelRatio || 1;
+      if (nextIsMobile !== isMobile) {
+        isMobile = nextIsMobile;
+        points = createPoints(width, height, isMobile);
+        maxDist = isMobile ? 115 : 180;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
       canvas.width = width * dpr;
       canvas.height = height * dpr;

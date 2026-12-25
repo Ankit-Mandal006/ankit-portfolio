@@ -2,6 +2,7 @@ import { createAdminClient } from "@/lib/supabaseAdmin";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "./actions";
+import AdminMobileNav from "@/components/admin/AdminMobileNav";
 import { Press_Start_2P, JetBrains_Mono } from "next/font/google";
 
 const pixel = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-pixel" });
@@ -54,25 +55,25 @@ export default async function AdminLayout({
         {/* Top accent line */}
         <div className="h-[2px] w-full bg-gradient-to-r from-cyan-400 via-teal-300/60 to-transparent" />
 
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 py-3 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-2.5 md:py-3 flex items-center justify-between gap-3">
           {/* Left: Brand */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             <Link
               href="/admin"
-              className="flex items-center gap-2 font-mono font-black text-base tracking-wider text-white hover:text-cyan-400 transition-colors"
+              className="flex items-center gap-2 min-h-[44px] md:min-h-0 font-mono font-black text-base tracking-wider text-white hover:text-cyan-400 transition-colors min-w-0"
             >
-              <span className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
-              ANKIT MANDAL
-              <span className="text-cyan-400 font-mono text-xs opacity-70">
+              <span className="w-2 h-2 shrink-0 bg-cyan-400 rounded-full animate-pulse" />
+              <span className="navbar-brand-name truncate">ANKIT MANDAL</span>
+              <span className="hidden md:inline text-cyan-400 font-mono text-xs opacity-70">
                 // ADMIN
               </span>
             </Link>
 
             {/* Separator */}
-            <span className="text-zinc-700 font-mono">|</span>
+            <span className="hidden md:inline text-zinc-700 font-mono">|</span>
 
-            {/* Nav links */}
-            <div className="hidden sm:flex items-center gap-2 font-mono text-xs uppercase tracking-widest">
+            {/* Nav links (desktop >= 768px) */}
+            <div className="hidden md:flex items-center gap-2 font-mono text-xs uppercase tracking-widest">
               <Link
                 href="/admin"
                 className="px-3 py-1.5 text-zinc-400 hover:text-cyan-300 hover:bg-zinc-900 border border-transparent hover:border-cyan-500/30 transition-all hud-clip-sm"
@@ -95,8 +96,8 @@ export default async function AdminLayout({
             </div>
           </div>
 
-          {/* Right: Sign Out */}
-          <form action={signOut}>
+          {/* Right: Desktop Sign Out & Mobile Hamburger */}
+          <form action={signOut} className="hidden md:block">
             <button
               type="submit"
               className="px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-zinc-500 border border-zinc-800 hover:border-red-500/40 hover:text-red-400 transition-all hud-clip-sm"
@@ -104,6 +105,8 @@ export default async function AdminLayout({
               [ SIGN_OUT ]
             </button>
           </form>
+
+          <AdminMobileNav signOutAction={signOut} />
         </div>
       </nav>
 

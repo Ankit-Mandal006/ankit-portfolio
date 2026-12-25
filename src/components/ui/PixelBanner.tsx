@@ -16,7 +16,7 @@ export function PixelBanner({
   return (
     <section
       aria-label={alt}
-      className={`relative left-1/2 right-1/2 -mx-[50vw] w-screen ${className}`}
+      className={`relative w-full md:left-1/2 md:right-1/2 md:-mx-[50vw] md:w-screen ${className}`}
     >
       {!flushTop && (
         <div className="pointer-events-none absolute -top-10 inset-x-0 h-10 bg-gradient-to-b from-transparent to-[#141122]/80" />

@@ -70,14 +70,14 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${pressStart.variable} ${silkScreen.variable}`}
     >
-      <body className="min-h-screen bg-black text-white overflow-x-hidden">
+      <body className="min-h-screen bg-black text-white overflow-x-clip md:overflow-x-hidden">
         <MeshBackground />
         <BackgroundGlow />
 
         {/* ScrollProgress + Navbar — hidden on /admin and /login */}
         <ConditionalLayout />
 
-        <main className="flex-1">
+        <main className="flex-1 overflow-x-clip md:overflow-x-visible">
           {children}
         </main>
 

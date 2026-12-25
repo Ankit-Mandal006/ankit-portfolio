@@ -20,11 +20,11 @@ export default async function ProjectsPage() {
   const projects = await getProjects();
 
   return (
-    <main className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-28 md:pt-36 pb-24 text-[#f6efe2] font-mono">
+    <main className="relative max-w-screen-2xl mx-auto px-4 md:px-8 xl:px-12 pt-24 md:pt-36 pb-16 md:pb-24 text-[#f6efe2] font-mono">
       
 
       {/* Header */}
-      <section className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-5">
+      <section className="mb-8 md:mb-12 flex flex-wrap items-end justify-between gap-3 md:gap-4 border-b-4 border-[#3a3456] pb-4 md:pb-5">
         <div className="min-w-0">
           <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
             <span className="inline-block h-2 w-2 bg-[#ffd166]" />
@@ -52,7 +52,7 @@ export default async function ProjectsPage() {
       </section>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {projects.map((project, index) => (
           <ProjectCard
             key={project.slug}
@@ -76,7 +76,7 @@ export default async function ProjectsPage() {
           <Link
             href="/"
             style={PIXEL_BTN_TWO_CUT}
-            className="group inline-flex items-center gap-3 border-2 border-[#3a3456] bg-[#151324] px-7 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#ffd166] hover:border-[#ffd166]"
+            className="group inline-flex min-h-[44px] items-center gap-3 border-2 border-[#3a3456] bg-[#151324] px-7 py-3.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#ffd166] hover:border-[#ffd166]"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-1" />
             <span className={`${pixelFont.className} text-[9px]`}>RETURN_TO_BASE</span>

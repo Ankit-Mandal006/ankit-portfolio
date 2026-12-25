@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 const IMAGES = ["/Hero_BG/spy-fiction(ART).png", "/Hero_BG/Leap of Lies (ART).png", "/Hero_BG/merry catcher (ART).png"];
 const HOLD_MS = 5050;
 const TRANSITION_MS = 2500;
-const TILE_SIZE = 10;
+const DESKTOP_TILE_SIZE = 10;
+const MOBILE_TILE_SIZE = 18;
 const BOTTOM_DISSOLVE_RATIO = 0.27; // Bottom 22% dissolves to alpha 0 in pixels
 
 const ANCHOR_X = 0.22; // 0 = far left, 0.22 = slightly left of center, 0.5 = center
@@ -43,6 +44,7 @@ export default function HeroPixelSlideshow() {
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let tileSize = DESKTOP_TILE_SIZE;
     let frame = 0;
     let images: HTMLImageElement[] = [];
     let buffers: HTMLCanvasElement[] = [];
@@ -65,20 +67,20 @@ export default function HeroPixelSlideshow() {
       const dissolveStartY = height * (1 - BOTTOM_DISSOLVE_RATIO);
       const dissolveSpan = Math.max(1, height - dissolveStartY);
 
-      const cols = Math.ceil(width / TILE_SIZE);
-      const rows = Math.ceil(height / TILE_SIZE);
+      const cols = Math.ceil(width / tileSize);
+      const rows = Math.ceil(height / tileSize);
 
       // Solid upper region
       mctx.fillStyle = "#fff";
       mctx.fillRect(0, 0, width, Math.max(0, dissolveStartY));
 
       // Pixelated dissolve band at the bottom
-      for (let row = Math.floor(dissolveStartY / TILE_SIZE); row < rows; row++) {
+      for (let row = Math.floor(dissolveStartY / tileSize); row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-          const x = col * TILE_SIZE;
-          const y = row * TILE_SIZE;
-          const tileW = Math.min(TILE_SIZE, width - x);
-          const tileH = Math.min(TILE_SIZE, height - y);
+          const x = col * tileSize;
+          const y = row * tileSize;
+          const tileW = Math.min(tileSize, width - x);
+          const tileH = Math.min(tileSize, height - y);
 
           const centerY = y + tileH * 0.5;
           if (centerY <= dissolveStartY) {
@@ -105,7 +107,9 @@ export default function HeroPixelSlideshow() {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, Math.ceil(rect.width));
       height = Math.max(1, Math.ceil(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.innerWidth < 768;
+      tileSize = isMobile ? MOBILE_TILE_SIZE : DESKTOP_TILE_SIZE;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -138,8 +142,8 @@ export default function HeroPixelSlideshow() {
       ctx.drawImage(buffers[showing], 0, 0, width, height);
 
       if (transitioning) {
-        const cols = Math.ceil(width / TILE_SIZE);
-        const rows = Math.ceil(height / TILE_SIZE);
+        const cols = Math.ceil(width / tileSize);
+        const rows = Math.ceil(height / tileSize);
         const noiseTick = Math.floor(now / 45);
 
         for (let row = 0; row < rows; row++) {
@@ -148,10 +152,10 @@ export default function HeroPixelSlideshow() {
             const jitter = (((seed ^ (seed >>> 13)) % 1000) / 1000) * 0.28;
             const order = Math.min(0.999, (row / Math.max(rows - 1, 1)) * 0.72 + jitter);
 
-            const x = col * TILE_SIZE;
-            const y = row * TILE_SIZE;
-            const tileWidth = Math.min(TILE_SIZE, width - x);
-            const tileHeight = Math.min(TILE_SIZE, height - y);
+            const x = col * tileSize;
+            const y = row * tileSize;
+            const tileWidth = Math.min(tileSize, width - x);
+            const tileHeight = Math.min(tileSize, height - y);
 
             if (progress >= order) {
               ctx.drawImage(

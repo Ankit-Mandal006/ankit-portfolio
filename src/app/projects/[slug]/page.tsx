@@ -86,10 +86,10 @@ export default async function ProjectPage({
   if (!project) {
     return (
       <main
-        className="max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-40 pb-24 text-[#f6efe2] font-mono"
+        className="max-w-screen-2xl mx-auto px-4 md:px-8 xl:px-12 pt-28 md:pt-40 pb-16 md:pb-24 text-[#f6efe2] font-mono"
         style={{ imageRendering: "pixelated" }}
       >
-        <div style={PIXEL_FRAME_STYLE} className="relative bg-[#151324] p-12 text-center">
+        <div style={PIXEL_FRAME_STYLE} className="relative bg-[#151324] p-6 md:p-12 text-center">
           <div className="h-2 w-full mb-6 border-b-2 border-[#090811] bg-[#ff7a6b]" />
           <p className="text-[#ff7a6b] text-xs uppercase tracking-[0.3em] mb-3">
             // ERROR_404: STAGE_NOT_FOUND //
@@ -137,21 +137,21 @@ export default async function ProjectPage({
       <BackToTop />
 
       <main
-        className="max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-32 md:pt-40 pb-32 text-[#f6efe2] font-mono"
+        className="max-w-screen-2xl mx-auto px-4 md:px-8 xl:px-12 pt-24 md:pt-40 pb-16 md:pb-32 text-[#f6efe2] font-mono"
         style={{ imageRendering: "pixelated" }}
       >
         {/* Breadcrumbs */}
-        <div className="mb-8 flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-[#9b92b5] border-b-4 border-[#3a3456] pb-4">
+        <div className="mb-6 md:mb-8 flex flex-wrap items-center gap-2 text-[11px] md:text-xs uppercase tracking-widest text-[#9b92b5] border-b-4 border-[#3a3456] pb-3 md:pb-4">
           <Link href="/" className="hover:text-[#ffd166] transition-colors">HOME</Link>
           <span className="text-[#3a3456]">/</span>
           <Link href="/projects" className="hover:text-[#ffd166] transition-colors">PROJECTS</Link>
           <span className="text-[#3a3456]">/</span>
-          <span className="text-[#ffd166] truncate">{project.title}</span>
+          <span className="text-[#ffd166] break-words md:truncate">{project.title}</span>
         </div>
 
         {/* HERO */}
         <Reveal>
-          <section style={PIXEL_FRAME_STYLE} className="relative bg-[#151324] p-4 sm:p-5">
+          <section style={PIXEL_FRAME_STYLE} className="relative bg-[#151324] p-3 md:p-5">
             <div className="h-2 w-full mb-4 border-b-2 border-[#090811] bg-[#ffd166]" />
 
             {/* HUD bar */}
@@ -174,57 +174,57 @@ export default async function ProjectPage({
               <div className="absolute inset-0 bg-gradient-to-t from-[#090811] via-[#090811]/60 to-transparent" />
               <div className="pointer-events-none absolute inset-0" style={SCANLINES} />
 
-              <div className="relative flex min-h-[320px] flex-col justify-end gap-5 p-5 sm:min-h-[400px] sm:p-8 lg:p-10">
-                <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
-                  <span className="inline-block h-2 w-2 bg-[#ffd166] animate-pulse" />
+              <div className="relative flex min-h-[260px] md:min-h-[400px] flex-col justify-end gap-4 md:gap-5 p-4 md:p-8 lg:p-10">
+                <p className="flex items-center gap-2 text-[10px] md:text-[11px] uppercase tracking-[0.18em] md:tracking-[0.28em] text-[#ffd166]">
+                  <span className="inline-block h-2 w-2 shrink-0 bg-[#ffd166] animate-pulse" />
                   // NOW_PLAYING: PRJ-{stageNo} //
                 </p>
 
                 <h1
-                  className={`${pixelFont.className} break-words text-2xl uppercase leading-[1.4] text-[#ffd166] sm:text-4xl lg:text-5xl`}
+                  className={`${pixelFont.className} break-words text-xl uppercase leading-[1.4] text-[#ffd166] md:text-4xl lg:text-5xl`}
                   style={{ textShadow: "4px 4px 0 #090811" }}
                 >
                   {project.title}
                 </h1>
 
                 {project.tagline && (
-                  <p className="max-w-2xl text-sm leading-relaxed text-[#f6efe2]/90 sm:text-base">
+                  <p className="max-w-2xl text-xs leading-relaxed text-[#f6efe2]/90 md:text-base">
                     {project.tagline}
                   </p>
                 )}
 
-                <div className="flex flex-wrap items-center gap-5 pt-1">
+                <div className="flex w-full md:w-auto flex-col md:flex-row flex-wrap items-stretch md:items-center gap-3 md:gap-5 pt-1">
                   {project.itch && (
-                    <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+                    <span className="inline-block w-full md:w-auto filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
                       <a
                         href={project.itch}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={PIXEL_BTN_ONE_CUT}
-                        className={`${pixelFont.className} block bg-[#ffd166] px-6 py-4 text-[9px] uppercase text-[#090811] transition-colors hover:bg-[#ff9f68]`}
+                        className={`${pixelFont.className} flex min-h-[44px] items-center justify-center bg-[#ffd166] px-6 py-3.5 md:py-4 text-[9px] uppercase text-[#090811] transition-colors hover:bg-[#ff9f68]`}
                       >
                         ▶ PLAY_NOW
                       </a>
                     </span>
                   )}
                   {project.github && (
-                    <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+                    <span className="inline-block w-full md:w-auto filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
                       <a
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
                         style={PIXEL_BTN_TWO_CUT}
-                        className={`${pixelFont.className} block border-2 border-[#3a3456] bg-[#151324] px-6 py-4 text-[9px] uppercase text-[#f6efe2] transition-colors hover:border-[#ffd166] hover:text-[#ffd166]`}
+                        className={`${pixelFont.className} flex min-h-[44px] items-center justify-center border-2 border-[#3a3456] bg-[#151324] px-6 py-3.5 md:py-4 text-[9px] uppercase text-[#f6efe2] transition-colors hover:border-[#ffd166] hover:text-[#ffd166]`}
                       >
                         &lt;/&gt; SOURCE
                       </a>
                     </span>
                   )}
-                  <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+                  <span className="inline-block w-full md:w-auto filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
                     <a
                       href="#devlog"
                       style={PIXEL_BTN_TWO_CUT}
-                      className={`${pixelFont.className} block border-2 border-[#3a3456] bg-[#0e0c19] px-6 py-4 text-[9px] uppercase text-[#ff9f68] transition-colors hover:border-[#ff9f68]`}
+                      className={`${pixelFont.className} flex min-h-[44px] items-center justify-center border-2 border-[#3a3456] bg-[#0e0c19] px-6 py-3.5 md:py-4 text-[9px] uppercase text-[#ff9f68] transition-colors hover:border-[#ff9f68]`}
                     >
                       ▼ READ_LOG
                     </a>
@@ -246,11 +246,11 @@ export default async function ProjectPage({
         </Reveal>
 
         {/* LAYOUT */}
-        <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+        <div className="mt-8 md:mt-12 grid grid-cols-1 items-start gap-7 md:gap-10 lg:grid-cols-12">
           {/* LEFT */}
-          <div className="min-w-0 space-y-12 lg:col-span-8">
+          <div className="min-w-0 space-y-8 md:space-y-12 lg:col-span-8">
             <Reveal>
-              <section style={PIXEL_FRAME_STYLE} className="bg-[#151324] p-4 sm:p-5">
+              <section style={PIXEL_FRAME_STYLE} className="bg-[#151324] p-3 md:p-5">
                 <div className="h-2 w-full mb-4 border-b-2 border-[#090811] bg-[#ff9f68]" />
                 <p className="mb-4 text-[10px] uppercase tracking-[0.25em] text-[#ff9f68]">
                   // MEDIA_BAY
@@ -277,7 +277,7 @@ export default async function ProjectPage({
           {/* RIGHT */}
           <aside className="min-w-0 space-y-7 lg:sticky lg:top-28 lg:col-span-4">
             <Reveal>
-              <div style={PIXEL_FRAME_STYLE} className="space-y-4 bg-[#151324] p-6">
+              <div style={PIXEL_FRAME_STYLE} className="space-y-4 bg-[#151324] p-4 md:p-6">
                 <div className="h-2 w-full mb-1 border-b-2 border-[#090811] bg-[#ffd166]" />
                 <div className="flex items-center gap-2 border-b-2 border-[#2a2640] pb-3 text-xs font-bold uppercase tracking-widest text-[#ffd166]">
                   <span className="inline-block h-2 w-2 bg-[#ffd166] animate-pulse" />
@@ -324,7 +324,7 @@ export default async function ProjectPage({
             </Reveal>
 
             <Reveal>
-              <div style={PIXEL_FRAME_STYLE} className="space-y-4 bg-[#151324] p-6 text-xs">
+              <div style={PIXEL_FRAME_STYLE} className="space-y-4 bg-[#151324] p-4 md:p-6 text-xs">
                 <div className="h-2 w-full border-b-2 border-[#090811] bg-[#ff7a6b]" />
                 <div className="border-b-2 border-[#2a2640] pb-2.5">
                   <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#ff7a6b]">
@@ -360,7 +360,7 @@ export default async function ProjectPage({
 
             {project.technologies?.length ? (
               <Reveal>
-                <div style={PIXEL_FRAME_STYLE} className="space-y-4 bg-[#151324] p-6">
+                <div style={PIXEL_FRAME_STYLE} className="space-y-4 bg-[#151324] p-4 md:p-6">
                   <div className="h-2 w-full border-b-2 border-[#090811] bg-[#ff9f68]" />
                   <div className="border-b-2 border-[#2a2640] pb-2.5">
                     <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#ff9f68]">

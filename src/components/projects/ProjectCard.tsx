@@ -105,8 +105,8 @@ export default function ProjectCard({
               </span>
             </div>
 
-            {/* Hover buttons: pixel font + one cut corner */}
-            <div className="pointer-events-none absolute inset-0 z-20 flex flex-wrap items-center justify-center gap-4 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            {/* Hover buttons: desktop (>= 768px) only */}
+            <div className="pointer-events-none hidden md:flex absolute inset-0 z-20 flex-wrap items-center justify-center gap-4 p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
               {itch && (
                 <a
                   href={itch}
@@ -172,6 +172,32 @@ export default function ProjectCard({
               )}
             </div>
           </div>
+
+          {/* MOBILE-ONLY ACTION ROW (< 768px) */}
+          {(itch || github) && (
+            <div className="relative z-20 mt-4 flex md:hidden flex-wrap gap-2.5 pt-3 border-t border-dashed border-[#2d2850]">
+              {itch && (
+                <a
+                  href={itch}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`pixel-cut-sm ${pixelFont.className} flex min-h-[44px] flex-1 items-center justify-center ${a.btn} px-3 py-2 text-[8px] uppercase leading-none text-[#14111f]`}
+                >
+                  ▶ PLAY_NOW
+                </a>
+              )}
+              {github && (
+                <a
+                  href={github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`pixel-cut-sm ${pixelFont.className} flex min-h-[44px] flex-1 items-center justify-center bg-[#2a2550] px-3 py-2 text-[8px] uppercase leading-none text-[#f8f0dc]`}
+                >
+                  &lt;/&gt; SOURCE
+                </a>
+              )}
+            </div>
+          )}
 
           {/* FOOTER */}
           <div className="mt-5 flex items-center justify-between border-t-2 border-[#2d2850] pt-3 uppercase">

@@ -10,7 +10,7 @@ import { PixelBanner } from "@/components/ui/PixelBanner";
 
 export default function HomePage() {
   return (
-    <main className="w-full space-y-16 md:space-y-24 py-12">
+    <main className="w-full space-y-10 md:space-y-24 py-6 md:py-12">
       <Hero />
 
       <SectionContainer>

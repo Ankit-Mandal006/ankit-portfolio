@@ -52,14 +52,14 @@ export function PlanetDossierModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070411]/80"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#070411]/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="planet-dossier-title"
       onClick={onClose}
     >
       <div
-        className="pixel-panel animate-pixel-pop w-full max-w-lg max-h-[88vh] overflow-y-auto p-5 sm:p-6 text-[#fff8e7]"
+        className="pixel-panel animate-pixel-pop w-full max-w-lg max-h-[90dvh] sm:max-h-[88vh] overflow-y-auto p-4 sm:p-6 text-[#fff8e7]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 pb-4 border-b-2 border-[#383052]">
@@ -105,7 +105,7 @@ export function PlanetDossierModal({
             type="button"
             onClick={onClose}
             aria-label="Close planet dossier"
-            className="pixel-btn p-2 bg-[#d93654] border-2 border-[#fff8e7] text-[#fff8e7] shrink-0 cursor-pointer"
+            className="pixel-btn min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 bg-[#d93654] border-2 border-[#fff8e7] text-[#fff8e7] shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4 stroke-[3]" />
           </button>
@@ -157,7 +157,7 @@ export function PlanetDossierModal({
               href={`/projects/${project.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="pixel-btn inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#ffd166] border-2 border-[#fff8e7] text-[#070411] text-[11px] font-bold cursor-pointer whitespace-nowrap"
+              className="pixel-btn min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#ffd166] border-2 border-[#fff8e7] text-[#070411] text-[11px] font-bold cursor-pointer whitespace-nowrap"
             >
               <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
               Open Project Page
@@ -167,7 +167,7 @@ export function PlanetDossierModal({
                 href={project.itch}
                 target="_blank"
                 rel="noreferrer"
-                className="pixel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#ff5d73] border-2 border-[#fff8e7] text-[#fff8e7] text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                className="pixel-btn min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 bg-[#ff5d73] border-2 border-[#fff8e7] text-[#fff8e7] text-[11px] font-bold cursor-pointer whitespace-nowrap"
               >
                 <Gamepad2 className="w-3.5 h-3.5 stroke-[2.5]" />
                 Play on Itch
@@ -178,7 +178,7 @@ export function PlanetDossierModal({
                 href={project.github}
                 target="_blank"
                 rel="noreferrer"
-                className="pixel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#383052] border-2 border-[#b4b2cc] text-[#fff8e7] text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                className="pixel-btn min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 bg-[#383052] border-2 border-[#b4b2cc] text-[#fff8e7] text-[11px] font-bold cursor-pointer whitespace-nowrap"
               >
                 <Code2 className="w-3.5 h-3.5 stroke-[2.5]" />
                 GitHub
@@ -191,7 +191,7 @@ export function PlanetDossierModal({
           <button
             type="button"
             onClick={onClose}
-            className="pixel-btn px-4 py-2.5 bg-[#383052] border-2 border-[#b4b2cc] text-[#fff8e7] text-xs font-bold cursor-pointer whitespace-nowrap"
+            className="pixel-btn min-h-[44px] sm:min-h-0 px-4 py-2.5 bg-[#383052] border-2 border-[#b4b2cc] text-[#fff8e7] text-xs font-bold cursor-pointer whitespace-nowrap"
           >
             Back to Space
           </button>
@@ -199,7 +199,7 @@ export function PlanetDossierModal({
             <button
               type="button"
               onClick={onNextPlanet}
-              className="pixel-btn inline-flex items-center gap-2 px-4 py-2.5 bg-[#4deeea] border-2 border-[#fff8e7] text-[#070411] text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="pixel-btn min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 px-4 py-2.5 bg-[#4deeea] border-2 border-[#fff8e7] text-[#070411] text-xs font-bold cursor-pointer whitespace-nowrap"
             >
               Next Planet <ArrowRight className="w-3.5 h-3.5 stroke-[3]" />
             </button>

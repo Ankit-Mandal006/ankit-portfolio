@@ -72,7 +72,7 @@ export default function EditProjectForm({
         <button
           type="button"
           onClick={() => toggleSection("basic")}
-          className="w-full flex justify-between items-center p-6 text-left hover:bg-zinc-800/40 transition-colors"
+          className="w-full flex justify-between items-center gap-3 p-4 md:p-6 text-left hover:bg-zinc-800/40 transition-colors"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">📌</span>
@@ -84,7 +84,7 @@ export default function EditProjectForm({
         </button>
 
         {openSections.basic && (
-          <div className="p-6 border-t border-zinc-800/60 space-y-6">
+          <div className="p-4 md:p-6 border-t border-zinc-800/60 space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label className="block mb-2 font-semibold text-zinc-400">Title</label>
@@ -126,7 +126,7 @@ export default function EditProjectForm({
         <button
           type="button"
           onClick={() => toggleSection("topics")}
-          className="w-full flex justify-between items-center p-6 text-left hover:bg-zinc-800/40 transition-colors"
+          className="w-full flex justify-between items-center gap-3 p-4 md:p-6 text-left hover:bg-zinc-800/40 transition-colors"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">📝</span>
@@ -143,7 +143,7 @@ export default function EditProjectForm({
         </button>
 
         {openSections.topics && (
-          <div className="p-6 border-t border-zinc-800/60">
+          <div className="p-4 md:p-6 border-t border-zinc-800/60">
             <TopicsEditor name="topics" defaultTopics={defaultTopics} />
           </div>
         )}
@@ -156,7 +156,7 @@ export default function EditProjectForm({
         <button
           type="button"
           onClick={() => toggleSection("specs")}
-          className="w-full flex justify-between items-center p-6 text-left hover:bg-zinc-800/40 transition-colors"
+          className="w-full flex justify-between items-center gap-3 p-4 md:p-6 text-left hover:bg-zinc-800/40 transition-colors"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">🛠️</span>
@@ -168,7 +168,7 @@ export default function EditProjectForm({
         </button>
 
         {openSections.specs && (
-          <div className="p-6 border-t border-zinc-800/60 space-y-6">
+          <div className="p-4 md:p-6 border-t border-zinc-800/60 space-y-6">
             <div className="grid md:grid-cols-3 gap-6">
               <div>
                 <label className="block mb-2 font-semibold text-zinc-400">Engine</label>
@@ -219,7 +219,7 @@ export default function EditProjectForm({
         <button
           type="button"
           onClick={() => toggleSection("media")}
-          className="w-full flex justify-between items-center p-6 text-left hover:bg-zinc-800/40 transition-colors"
+          className="w-full flex justify-between items-center gap-3 p-4 md:p-6 text-left hover:bg-zinc-800/40 transition-colors"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">🖼️</span>
@@ -231,7 +231,7 @@ export default function EditProjectForm({
         </button>
 
         {openSections.media && (
-          <div className="p-6 border-t border-zinc-800/60 space-y-6">
+          <div className="p-4 md:p-6 border-t border-zinc-800/60 space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div>
@@ -291,7 +291,7 @@ export default function EditProjectForm({
         <button
           type="button"
           onClick={() => toggleSection("links")}
-          className="w-full flex justify-between items-center p-6 text-left hover:bg-zinc-800/40 transition-colors"
+          className="w-full flex justify-between items-center gap-3 p-4 md:p-6 text-left hover:bg-zinc-800/40 transition-colors"
         >
           <div className="flex items-center gap-3">
             <span className="text-xl">🔗</span>
@@ -303,7 +303,7 @@ export default function EditProjectForm({
         </button>
 
         {openSections.links && (
-          <div className="p-6 border-t border-zinc-800/60 space-y-6">
+          <div className="p-4 md:p-6 border-t border-zinc-800/60 space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label className="block mb-2 font-semibold text-zinc-400">Itch.io Link</label>
@@ -342,16 +342,16 @@ export default function EditProjectForm({
       </div>
 
       {/* Submit Button */}
-      <div className="pt-4 flex items-center justify-end gap-4">
+      <div className="pt-4 flex flex-col-reverse md:flex-row items-stretch md:items-center justify-end gap-3 md:gap-4">
         <Link
           href="/admin"
-          className="px-6 py-4 text-sm font-semibold text-zinc-400 hover:text-white transition-colors"
+          className="flex min-h-[44px] items-center justify-center px-6 py-3 md:py-4 text-sm font-semibold text-zinc-400 hover:text-white transition-colors"
         >
           Cancel
         </Link>
         <button
           type="submit"
-          className="px-8 py-4 rounded-xl bg-cyan-400 text-black font-semibold hover:bg-cyan-300 transition-colors"
+          className="min-h-[48px] px-8 py-4 rounded-xl bg-cyan-400 text-black font-semibold hover:bg-cyan-300 transition-colors"
         >
           Save All Changes
         </button>

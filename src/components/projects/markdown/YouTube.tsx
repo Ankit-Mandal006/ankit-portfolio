@@ -40,7 +40,7 @@ export default function YouTube({ url }: Props) {
   if (!videoId) return null;
 
   return (
-    <div className="my-12">
+    <div className="my-6 md:my-12">
       <div
         className="
           overflow-hidden

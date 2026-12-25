@@ -39,13 +39,13 @@ export default async function FeaturedProject() {
 
   return (
     <section
-      className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-24 text-[#f6efe2] font-mono"
+      className="relative max-w-screen-2xl mx-auto px-0 md:px-8 xl:px-12 py-10 md:py-24 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
       {/* ========================= */}
       {/* PIXEL HEADER              */}
       {/* ========================= */}
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-4">
+      <div className="mb-8 md:mb-10 flex flex-wrap items-end justify-between gap-3 md:gap-4 border-b-4 border-[#3a3456] pb-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
             // FEATURED_OPERATIONS //
@@ -69,7 +69,7 @@ export default async function FeaturedProject() {
       {/* ========================= */}
       {/* PROJECT GRID              */}
       {/* ========================= */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 pt-1">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 pt-1">
         {featuredProjects.map((project, index) => {
           const cover = project.cover || "/defaults/project-cover.png";
           const sysId = `PRJ-${String(index + 1).padStart(2, "0")}`;
@@ -180,13 +180,14 @@ export default async function FeaturedProject() {
                   </span>
                 </div>
 
-                {/* HOVER ACTIONS — PIXEL ONE-CORNER-CUT BUTTONS */}
+                {/* HOVER ACTIONS — PIXEL ONE-CORNER-CUT BUTTONS (desktop >= 768px) */}
                 <div
                   className="
+                    hidden
+                    md:flex
                     absolute
                     inset-0
                     z-20
-                    flex
                     flex-wrap
                     flex-col
                     sm:flex-row
@@ -310,6 +311,36 @@ export default async function FeaturedProject() {
                   </span>
                 </div>
               </Link>
+
+              {/* MOBILE-ONLY ACTION ROW (< 768px, since touch devices have no hover) */}
+              {(project.itch || project.github) && (
+                <div className="mt-3 flex md:hidden flex-wrap gap-2.5 pt-3 border-t border-dashed border-[#2a2640]">
+                  {project.itch && (
+                    <a
+                      href={project.itch}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ ...PIXEL_BTN_CLIP, backgroundColor: accent }}
+                      className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#090811]"
+                    >
+                      <span>▶</span>
+                      PLAY_NOW
+                    </a>
+                  )}
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={PIXEL_BTN_CLIP}
+                      className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 border border-[#3a3456] bg-[#0e0c19] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#f6efe2]"
+                    >
+                      <span>&lt;/&gt;</span>
+                      SOURCE
+                    </a>
+                  )}
+                </div>
+              )}
             </article>
           );
         })}
@@ -326,6 +357,7 @@ export default async function FeaturedProject() {
             className="
               group
               inline-flex
+              min-h-[44px]
               items-center
               gap-3
               border-2

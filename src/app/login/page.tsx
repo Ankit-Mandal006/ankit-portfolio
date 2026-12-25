@@ -36,15 +36,15 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="max-w-md mx-auto pt-40 px-6">
-      <h1 className="text-3xl font-bold mb-6">Admin Login</h1>
+    <main className="max-w-md mx-auto pt-24 md:pt-40 px-4 md:px-6 pb-12">
+      <h1 className="text-2xl md:text-3xl font-bold mb-6">Admin Login</h1>
       <form onSubmit={handleLogin} className="space-y-4">
         <input
           type="email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-white"
+          className="w-full min-h-[48px] p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-base md:text-sm text-white"
           required
         />
         <input
@@ -52,13 +52,13 @@ export default function LoginPage() {
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-white"
+          className="w-full min-h-[48px] p-4 rounded-xl bg-zinc-900 border border-zinc-800 text-base md:text-sm text-white"
           required
         />
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 rounded-xl bg-cyan-400 text-black font-semibold disabled:opacity-50"
+          className="w-full min-h-[48px] py-4 rounded-xl bg-cyan-400 text-black font-semibold disabled:opacity-50"
         >
           {loading ? "Logging in..." : "Login"}
         </button>

@@ -110,7 +110,7 @@ export default function TopicsEditor({ name, defaultTopics }: Props) {
             className="rounded-xl border border-zinc-700 bg-zinc-900/80 overflow-hidden"
           >
             {/* Card Header */}
-            <div className="flex items-center gap-2 px-4 py-3 bg-zinc-900 border-b border-zinc-800">
+            <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 md:px-4 md:py-3 bg-zinc-900 border-b border-zinc-800">
               {/* Order badge */}
               <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/50 border border-cyan-500/30 px-2 py-0.5 rounded shrink-0">
                 {String(index + 1).padStart(2, "0")}
@@ -122,7 +122,7 @@ export default function TopicsEditor({ name, defaultTopics }: Props) {
                 value={topic.title}
                 onChange={(e) => updateTitle(topic.id, e.target.value)}
                 placeholder="Topic Title"
-                className="flex-1 bg-transparent text-sm font-semibold text-white placeholder:text-zinc-600 outline-none border-b border-transparent focus:border-cyan-400 transition-colors py-0.5"
+                className="min-w-[140px] flex-1 bg-transparent text-base md:text-sm font-semibold text-white placeholder:text-zinc-600 outline-none border-b border-transparent focus:border-cyan-400 transition-colors py-0.5"
               />
 
               {/* Actions */}
@@ -167,14 +167,14 @@ export default function TopicsEditor({ name, defaultTopics }: Props) {
 
             {/* Markdown Editor Body */}
             {isOpen && (
-              <div className="p-4" data-color-mode="dark">
+              <div className="p-3 md:p-4 overflow-x-auto" data-color-mode="dark">
                 <MDEditor
                   value={topic.content}
                   onChange={(v) => updateContent(topic.id, v ?? "")}
                   height={400}
                   preview="live"
                 />
-                <p className="mt-2 text-[11px] font-mono text-zinc-600">
+                <p className="mt-2 text-[11px] font-mono text-zinc-600 break-all">
                   Will be saved as:{" "}
                   <span className="text-zinc-400">
                     public/projects/[slug]/

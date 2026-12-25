@@ -27,7 +27,7 @@ export default function BackToTop() {
   if (!visible) return null;
 
   return (
-    <span className="fixed bottom-6 right-6 z-40 inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0.5">
+    <span className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-1 active:translate-y-0.5">
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}

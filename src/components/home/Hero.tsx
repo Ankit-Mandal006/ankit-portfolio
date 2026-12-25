@@ -105,7 +105,7 @@ export default function Hero() {
   }, [typedBio, isDeleting, currentBioIndex, bootComplete]);
 
   return (
-    <section className="relative min-h-[112vh] flex items-start justify-center pt-36 md:pt-44 pb-28 overflow-hidden text-white font-sans">
+    <section className="relative min-h-[100svh] md:min-h-[112vh] flex items-start justify-center pt-24 md:pt-44 pb-12 md:pb-28 overflow-hidden text-white font-sans">
 
       {/* Background Overlay */}
       <HeroPixelSlideshow />
@@ -130,17 +130,17 @@ export default function Hero() {
             key="boot"
             exit={{ opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
-            className="relative z-10 w-full max-w-2xl px-6 font-mono text-left mt-12"
+            className="relative z-10 w-full max-w-2xl px-4 md:px-6 font-mono text-left mt-4 md:mt-12"
           >
-            <div className="border border-zinc-800 bg-zinc-950/90 p-6 rounded-md shadow-2xl relative">
-              <div className="flex items-center justify-between pb-3 border-b border-zinc-900 mb-4 text-[10px] text-zinc-500">
+            <div className="border border-zinc-800 bg-zinc-950/90 p-4 md:p-6 rounded-md shadow-2xl relative">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-900 mb-4 text-[10px] text-zinc-500">
                 <span className="flex items-center gap-1.5 font-bold uppercase">
-                  <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                  <Terminal className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                   System Terminal Boot Logger
                 </span>
                 <span>SYS_INIT: OK</span>
               </div>
-              <div className="space-y-2 text-xs md:text-sm text-cyan-400/90 min-h-[160px]">
+              <div className="space-y-2 text-[11px] md:text-sm text-cyan-400/90 min-h-[160px] break-words">
                 {bootLogs.map((log, i) => (
                   <motion.div
                     key={i}
@@ -163,7 +163,7 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="hero-content-panel relative z-10 w-full max-w-4xl text-center px-5 flex flex-col items-center scale-[0.88] md:scale-[0.9] -translate-y-8 md:-translate-y-12 origin-top"
+            className="hero-content-panel relative z-10 w-[calc(100%-1.5rem)] md:w-full max-w-4xl text-center px-3.5 py-5 md:px-5 md:py-0 flex flex-col items-center scale-100 md:scale-[0.9] translate-y-0 md:-translate-y-12 origin-top"
           >
             {/* Corner Markers */}
             <div className="absolute -inset-5 border border-cyan-500/10 pointer-events-none rounded-xl hidden md:block">
@@ -215,10 +215,10 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="inline-flex items-center gap-2 px-3 py-1 border border-cyan-500/40 bg-zinc-950/80 backdrop-blur-md mb-4 hud-clip-sm shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:border-cyan-400/80 transition-colors"
+              className="inline-flex max-w-full items-center gap-2 px-2.5 md:px-3 py-1 border border-cyan-500/40 bg-zinc-950/80 backdrop-blur-md mb-3 md:mb-4 hud-clip-sm shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:border-cyan-400/80 transition-colors"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-              <span className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.25em] text-cyan-300">
+              <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-cyan-400 animate-pulse" />
+              <span className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.12em] md:tracking-[0.25em] text-cyan-300 break-words">
                 // SYS_ROLE :: UNITY_GAME_DEVELOPER //
               </span>
             </motion.div>
@@ -227,8 +227,8 @@ export default function Hero() {
             <GlitchTitle onClick={() => window.open("/game-arena", "_blank")} />
 
             {/* Typewritten Bio Tagline */}
-            <div className="h-[56px] md:h-[44px] flex items-center justify-center mt-4">
-              <p className="text-sm md:text-base text-zinc-300 font-mono max-w-2xl leading-relaxed animate-cursor">
+            <div className="min-h-[72px] h-auto md:h-[44px] flex items-center justify-center mt-2 md:mt-4 w-full">
+              <p className="text-sm md:text-base text-zinc-300 font-mono max-w-2xl leading-relaxed animate-cursor break-words">
                 {typedBio}
               </p>
             </div>
@@ -238,13 +238,13 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="mt-5 flex justify-center gap-3 flex-wrap"
+              className="mt-4 md:mt-5 flex w-full md:w-auto flex-col md:flex-row justify-center gap-3 flex-wrap"
             >
               <Link
                 href="/projects"
-                className="group flex items-center gap-2 bg-cyan-400 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] hover:bg-cyan-300 transition-all duration-300 hover:scale-105 hud-clip-sm"
+                className="group flex min-h-[44px] w-full md:w-auto items-center justify-center gap-2 bg-cyan-400 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] hover:bg-cyan-300 transition-all duration-300 md:hover:scale-105 hud-clip-sm"
               >
-                <FolderGit2 className="w-3.5 h-3.5 text-black" />
+                <FolderGit2 className="w-3.5 h-3.5 text-black shrink-0" />
                 <span>&gt; EXPLORE_PROJECTS</span>
               </Link>
 
@@ -252,7 +252,7 @@ export default function Hero() {
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 border border-cyan-400/50 bg-zinc-950/80 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-md shadow-[0_0_15px_rgba(34,211,238,0.05)] hover:border-cyan-300 hover:bg-zinc-900 transition-all duration-300 hover:scale-105 hud-clip-sm"
+                className="flex min-h-[44px] w-full md:w-auto items-center justify-center gap-2 border border-cyan-400/50 bg-zinc-950/80 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-md shadow-[0_0_15px_rgba(34,211,238,0.05)] hover:border-cyan-300 hover:bg-zinc-900 transition-all duration-300 md:hover:scale-105 hud-clip-sm"
               >
                 <span>&lt;/&gt; TELEPORT_RESUME</span>
               </a>
@@ -263,7 +263,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="mt-4 mb-4 pb-2 flex items-center justify-center gap-2.5 flex-wrap"
+              className="mt-4 mb-2 md:mb-4 pb-2 flex items-center justify-center gap-2 md:gap-2.5 flex-wrap w-full"
             >
               {socialLinks.map((social) => {
                 const Icon = social.icon;
@@ -273,9 +273,9 @@ export default function Hero() {
                     href={social.href}
                     target={social.name !== "Email" ? "_blank" : undefined}
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-2 px-3 py-2 bg-zinc-950/90 border border-cyan-500/30 backdrop-blur-sm text-zinc-400 font-mono text-[11px] uppercase tracking-wider transition-all duration-300 hover:border-cyan-400 hover:text-cyan-300 hover:-translate-y-0.5 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] hud-clip-sm"
+                    className="group flex min-h-[44px] md:min-h-0 items-center gap-1.5 md:gap-2 px-3 py-2 bg-zinc-950/90 border border-cyan-500/30 backdrop-blur-sm text-zinc-400 font-mono text-[10px] md:text-[11px] uppercase tracking-wider transition-all duration-300 hover:border-cyan-400 hover:text-cyan-300 md:hover:-translate-y-0.5 hover:shadow-[0_0_15px_rgba(34,211,238,0.2)] hud-clip-sm"
                   >
-                    <Icon className="w-3.5 h-3.5 text-cyan-400/70 group-hover:text-cyan-300 transition-colors" />
+                    <Icon className="w-3.5 h-3.5 shrink-0 text-cyan-400/70 group-hover:text-cyan-300 transition-colors" />
                     <span>{social.name}</span>
                   </a>
                 );

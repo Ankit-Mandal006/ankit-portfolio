@@ -85,12 +85,17 @@ export default function ImageRenderer({ src, alt = "" }: Props) {
       {open && (
         <div
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-8"
+          className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-md flex items-center justify-center p-2 md:p-8"
         >
-          <button className="absolute top-8 right-8 text-white text-4xl">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close image preview"
+            className="absolute top-4 right-4 md:top-8 md:right-8 z-20 flex h-11 w-11 md:h-auto md:w-auto items-center justify-center border-2 border-zinc-700 bg-zinc-950/90 md:border-0 md:bg-transparent text-white text-xl md:text-4xl"
+          >
             ✕
           </button>
-          <div className="relative w-full max-w-7xl h-[90vh]">
+          <div className="relative w-full max-w-7xl h-[80vh] md:h-[90vh]">
             <Image
               src={src}
               alt={alt}

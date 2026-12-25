@@ -34,7 +34,7 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="relative max-w-4xl mx-auto px-6 sm:px-8 pt-36 pb-24 min-h-screen flex flex-col justify-center text-white font-sans overflow-hidden">
+    <main className="relative max-w-4xl mx-auto px-4 md:px-8 pt-24 md:pt-36 pb-16 md:pb-24 min-h-screen flex flex-col justify-center text-white font-sans overflow-hidden">
       {/* Background Radial Glow */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.1),transparent_70%)] pointer-events-none" />
 
@@ -48,7 +48,7 @@ export default function ContactPage() {
             // INITIATE_COMMS //
           </p>
 
-          <h1 className="text-4xl sm:text-6xl font-black mt-2 tracking-tight text-white drop-shadow-[0_0_15px_rgba(34,211,238,0.2)]">
+          <h1 className="text-2xl md:text-6xl font-black mt-2 tracking-tight text-white drop-shadow-[0_0_15px_rgba(34,211,238,0.2)] break-words">
             Let’s Work Together
           </h1>
 
@@ -79,7 +79,7 @@ export default function ContactPage() {
         {/* ========================= */}
         {/* FORM CONTAINER CARD */}
         {/* ========================= */}
-        <div className="relative bg-zinc-950/90 border border-cyan-500/30 p-6 sm:p-10 shadow-[0_0_25px_rgba(34,211,238,0.05)] hud-clip">
+        <div className="relative bg-zinc-950/90 border border-cyan-500/30 p-4 md:p-10 shadow-[0_0_25px_rgba(34,211,238,0.05)] hud-clip">
           {/* Tactical Corner Markers */}
           <span className="absolute top-1 left-1 text-[9px] font-mono text-cyan-500/40 pointer-events-none z-10">┌</span>
           <span className="absolute top-1 right-5 text-[9px] font-mono text-cyan-500/40 pointer-events-none z-10">┐</span>
@@ -110,7 +110,9 @@ export default function ContactPage() {
                     text-white
                     placeholder-zinc-600
                     font-mono
-                    text-sm
+                    text-base
+                    md:text-sm
+                    min-h-[44px]
                     focus:outline-none
                     focus:border-cyan-400
                     focus:shadow-[0_0_15px_rgba(34,211,238,0.2)]
@@ -141,7 +143,9 @@ export default function ContactPage() {
                     text-white
                     placeholder-zinc-600
                     font-mono
-                    text-sm
+                    text-base
+                    md:text-sm
+                    min-h-[44px]
                     focus:outline-none
                     focus:border-cyan-400
                     focus:shadow-[0_0_15px_rgba(34,211,238,0.2)]

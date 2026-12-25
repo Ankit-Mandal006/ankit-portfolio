@@ -171,7 +171,7 @@ export default function ProjectTopicViewer({ topics, fallbackDescription }: Prop
 
   return (
     <div ref={topRef} className="scroll-mt-28 font-mono">
-      <div style={FRAME} className="bg-[#151324] p-4 sm:p-6">
+      <div style={FRAME} className="bg-[#151324] p-3 md:p-6">
         <div className="mb-5 h-2 w-full border-b-2 border-[#090811] bg-[#ff9f68]" />
 
         {/* Header */}
@@ -209,14 +209,14 @@ export default function ProjectTopicViewer({ topics, fallbackDescription }: Prop
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
           {/* Chapter list */}
-          <ol className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0">
+          <ol className="flex gap-2 overflow-x-auto touch-pan-x pb-2 lg:block lg:space-y-2 lg:overflow-visible lg:pb-0">
             {chapters.map((c, i) => {
               const isActive = i === active;
               return (
-                <li key={i} className="shrink-0 lg:shrink">
+                <li key={i} className="shrink-0 max-w-[230px] lg:max-w-none lg:shrink">
                   <button
                     onClick={() => go(i)}
-                    className={`group flex w-full items-start gap-3 border-2 px-3 py-2.5 text-left transition-colors ${
+                    className={`group flex min-h-[44px] w-full items-start gap-2.5 md:gap-3 border-2 px-3 py-2.5 text-left transition-colors ${
                       isActive
                         ? "border-[#ffd166] bg-[#0e0c19]"
                         : "border-[#2a2640] bg-[#0e0c19]/50 hover:border-[#3a3456]"
@@ -243,7 +243,7 @@ export default function ProjectTopicViewer({ topics, fallbackDescription }: Prop
           </ol>
 
           {/* Reader */}
-          <article className="min-w-0 border-2 border-[#2a2640] bg-[#0e0c19] p-5 sm:p-8">
+          <article className="min-w-0 border-2 border-[#2a2640] bg-[#0e0c19] p-4 md:p-8">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#2a2640] pb-4">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#ffd166]">
                 // CHAPTER_{String(active + 1).padStart(2, "0")}
@@ -275,7 +275,7 @@ export default function ProjectTopicViewer({ topics, fallbackDescription }: Prop
                   onClick={() => go(active - 1)}
                   disabled={active === 0}
                   style={CUT}
-                  className={`${pixelFont.className} border-2 border-[#3a3456] bg-[#151324] px-5 py-3.5 text-[8px] uppercase text-[#f6efe2] enabled:hover:border-[#ffd166] enabled:hover:text-[#ffd166] disabled:cursor-not-allowed`}
+                  className={`${pixelFont.className} min-h-[44px] border-2 border-[#3a3456] bg-[#151324] px-5 py-3.5 text-[8px] uppercase text-[#f6efe2] enabled:hover:border-[#ffd166] enabled:hover:text-[#ffd166] disabled:cursor-not-allowed`}
                 >
                   ◀ PREV
                 </button>
@@ -294,7 +294,7 @@ export default function ProjectTopicViewer({ topics, fallbackDescription }: Prop
                   onClick={() => go(active + 1)}
                   disabled={active === chapters.length - 1}
                   style={CUT}
-                  className={`${pixelFont.className} bg-[#ffd166] px-5 py-3.5 text-[8px] uppercase text-[#090811] enabled:hover:bg-[#ff9f68] disabled:cursor-not-allowed`}
+                  className={`${pixelFont.className} min-h-[44px] bg-[#ffd166] px-5 py-3.5 text-[8px] uppercase text-[#090811] enabled:hover:bg-[#ff9f68] disabled:cursor-not-allowed`}
                 >
                   {active === chapters.length - 2 ? "FINAL ▶" : "NEXT ▶"}
                 </button>

@@ -142,7 +142,7 @@ export default function Skills() {
 
   return (
     <section
-      className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20 text-[#f6efe2] font-mono"
+      className="relative max-w-screen-2xl mx-auto px-0 md:px-8 xl:px-12 py-10 md:py-20 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
       {/* Header */}
@@ -169,18 +169,18 @@ export default function Skills() {
       </div>
 
       {/* Compact Telemetry Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-9">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-7 md:mb-9">
         {statsStrip.map((item, i) => (
           <div
             key={item.label}
             style={i % 2 === 0 ? PIXEL_BTN_ONE_CUT : PIXEL_BTN_TWO_CUT}
-            className="bg-[#151324] border-2 border-[#3a3456] px-4 py-3 shadow-[4px_4px_0_0_#090811] flex items-center justify-between"
+            className="bg-[#151324] border-2 border-[#3a3456] px-3 py-2.5 md:px-4 md:py-3 shadow-[4px_4px_0_0_#090811] flex flex-col items-start gap-1 md:flex-row md:items-center md:justify-between"
           >
-            <span className="text-[9px] uppercase tracking-[0.2em] text-[#9b92b5]">
+            <span className="text-[9px] uppercase tracking-[0.14em] md:tracking-[0.2em] text-[#9b92b5] break-words">
               {item.label}
             </span>
             <span
-              className={`${pixelFont.className} text-xs`}
+              className={`${pixelFont.className} text-xs shrink-0`}
               style={{ color: item.color }}
             >
               {item.value}
@@ -190,11 +190,11 @@ export default function Skills() {
       </div>
 
       {/* Loadout Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-7">
         {/* SLOT 01: Primary Weapons */}
         <article
           style={PIXEL_FRAME_STYLE}
-          className="lg:col-span-7 relative bg-[#151324] p-6 sm:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
+          className="lg:col-span-7 relative bg-[#151324] p-4 md:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
         >
           <div>
             <div className="h-2 mb-5 border-b-2 border-[#090811] bg-[#ffd166]" />
@@ -283,7 +283,7 @@ export default function Skills() {
         {/* SLOT 02: AI & Systems Modules */}
         <article
           style={PIXEL_FRAME_STYLE}
-          className="lg:col-span-5 relative bg-[#151324] p-6 sm:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
+          className="lg:col-span-5 relative bg-[#151324] p-4 md:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
         >
           <div>
             <div className="h-2 mb-5 border-b-2 border-[#090811] bg-[#ff7a6b]" />
@@ -357,7 +357,7 @@ export default function Skills() {
         {/* SLOT 03: Languages */}
         <article
           style={PIXEL_FRAME_STYLE}
-          className="lg:col-span-5 relative bg-[#151324] p-6 sm:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
+          className="lg:col-span-5 relative bg-[#151324] p-4 md:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
         >
           <div>
             <div className="h-2 mb-5 border-b-2 border-[#090811] bg-[#ff9f68]" />
@@ -379,17 +379,17 @@ export default function Skills() {
                   className="p-3.5 hover:bg-[#18152b] transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <span className="text-[#ff9f68] text-xs font-bold">&gt;</span>
                       <span className="text-xs font-bold text-[#f6efe2]">
                         {item.lang}
                       </span>
-                      <span className="text-[8px] text-[#9b92b5] uppercase tracking-wider truncate">
+                      <span className="text-[8px] text-[#9b92b5] uppercase tracking-wider break-words md:truncate">
                         // {item.role}
                       </span>
                     </div>
                   </div>
-                  <p className="text-[10px] text-[#9b92b5] mb-2.5 truncate">
+                  <p className="text-[10px] text-[#9b92b5] mb-2.5 break-words md:truncate">
                     {item.details}
                   </p>
                   <PixelMeter filled={item.lv} color="#ff9f68" />
@@ -407,7 +407,7 @@ export default function Skills() {
         {/* SLOT 04: Engineering Utilities */}
         <article
           style={PIXEL_FRAME_STYLE}
-          className="lg:col-span-7 relative bg-[#151324] p-6 sm:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
+          className="lg:col-span-7 relative bg-[#151324] p-4 md:p-7 transition-transform duration-150 hover:-translate-y-1 flex flex-col justify-between"
         >
           <div>
             <div className="h-2 mb-5 border-b-2 border-[#090811] bg-[#f6efe2]" />

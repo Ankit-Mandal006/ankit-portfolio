@@ -131,7 +131,7 @@ export default function AssetStoreGallery({ cover, screenshots = [], trailer, ti
               sizes="(max-width: 1200px) 100vw, 1200px"
               className="object-cover object-center transition-all duration-500 group-hover:scale-[1.01]"
             />
-            <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+            <div className="hidden md:flex absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center justify-center pointer-events-none">
               <span className="bg-zinc-950/80 text-cyan-400 font-mono text-xs uppercase tracking-wider px-3 py-1.5 hud-clip-sm border border-cyan-500/30">
                 🔍 Click to zoom
               </span>
@@ -147,7 +147,7 @@ export default function AssetStoreGallery({ cover, screenshots = [], trailer, ti
                 e.stopPropagation();
                 setActiveIndex((activeIndex - 1 + items.length) % items.length);
               }}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 flex items-center justify-center bg-zinc-950/80 border border-zinc-700 hover:border-cyan-400 hover:text-cyan-400 text-zinc-300 backdrop-blur-sm hud-clip-sm transition-all duration-200 font-bold font-mono text-lg group/btn"
+              className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 md:w-10 md:h-10 flex items-center justify-center bg-zinc-950/85 border border-zinc-700 hover:border-cyan-400 hover:text-cyan-400 text-zinc-300 backdrop-blur-sm hud-clip-sm transition-all duration-200 font-bold font-mono text-lg group/btn"
               aria-label="Previous Media"
             >
               <span className="transition-transform group-hover/btn:-translate-x-0.5">‹</span>
@@ -157,7 +157,7 @@ export default function AssetStoreGallery({ cover, screenshots = [], trailer, ti
                 e.stopPropagation();
                 setActiveIndex((activeIndex + 1) % items.length);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 flex items-center justify-center bg-zinc-950/80 border border-zinc-700 hover:border-cyan-400 hover:text-cyan-400 text-zinc-300 backdrop-blur-sm hud-clip-sm transition-all duration-200 font-bold font-mono text-lg group/btn"
+              className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 md:w-10 md:h-10 flex items-center justify-center bg-zinc-950/85 border border-zinc-700 hover:border-cyan-400 hover:text-cyan-400 text-zinc-300 backdrop-blur-sm hud-clip-sm transition-all duration-200 font-bold font-mono text-lg group/btn"
               aria-label="Next Media"
             >
               <span className="transition-transform group-hover/btn:translate-x-0.5">›</span>
@@ -179,14 +179,17 @@ export default function AssetStoreGallery({ cover, screenshots = [], trailer, ti
           {/* Top accent line */}
           <div className="absolute top-0 left-0 right-4 h-[1px] bg-gradient-to-r from-cyan-400 via-teal-400 to-transparent" />
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
             {/* Label */}
-            <span className="text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-[0.25em] whitespace-nowrap">
+            <span className="hidden md:inline text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-[0.25em] whitespace-nowrap">
               // FRAME_SEEK
+            </span>
+            <span className="md:hidden text-[9px] font-mono font-bold text-cyan-400 uppercase tracking-[0.16em] whitespace-nowrap">
+              SEEK
             </span>
 
             {/* Slider track wrapper */}
-            <div className="relative flex-grow h-4 flex items-center">
+            <div className="relative flex-grow h-8 md:h-4 flex items-center">
               {/* Background track */}
               <div className="absolute inset-y-0 my-auto w-full h-[2px] bg-zinc-800 rounded-full" />
               {/* Active fill */}
@@ -226,7 +229,7 @@ export default function AssetStoreGallery({ cover, screenshots = [], trailer, ti
 
       {/* Thumbnails Row — HUD Style */}
       {items.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin] [scrollbar-color:#27272a_transparent]">
+        <div className="flex gap-2 overflow-x-auto touch-pan-x pb-1 [scrollbar-width:thin] [scrollbar-color:#27272a_transparent]">
           {items.map((item, idx) => (
             <button
               key={idx}

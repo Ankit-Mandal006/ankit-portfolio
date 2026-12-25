@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function FeaturedProject() {
   return (
-    <section className="max-w-7xl mx-auto px-8 py-24">
+    <section className="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-24">
 
       <p className="text-cyan-300 uppercase tracking-widest mb-4">
         Featured Project
@@ -13,12 +13,13 @@ export default function FeaturedProject() {
           border
           border-zinc-900
           rounded-3xl
-          p-12
+          p-6
+          md:p-12
           bg-zinc-950
         "
       >
 
-        <h2 className="text-6xl font-black">
+        <h2 className="text-3xl md:text-6xl font-black break-words">
           Spy-Fiction
         </h2>
 

@@ -4,18 +4,22 @@ export default function BackgroundGlow() {
       <div
         className="
           fixed
-          top-[-300px]
+          top-[-160px]
+          md:top-[-300px]
           left-1/2
           -translate-x-1/2
 
-          w-[900px]
-          h-[900px]
+          w-[380px]
+          h-[380px]
+          md:w-[900px]
+          md:h-[900px]
 
           rounded-full
 
           bg-cyan-500/10
 
-          blur-[180px]
+          blur-[100px]
+          md:blur-[180px]
 
           pointer-events-none
           -z-10
@@ -25,17 +29,22 @@ export default function BackgroundGlow() {
       <div
         className="
           fixed
-          bottom-[-200px]
-          right-[-200px]
+          bottom-[-120px]
+          right-[-120px]
+          md:bottom-[-200px]
+          md:right-[-200px]
 
-          w-[700px]
-          h-[700px]
+          w-[320px]
+          h-[320px]
+          md:w-[700px]
+          md:h-[700px]
 
           rounded-full
 
           bg-amber-500/5
 
-          blur-[200px]
+          blur-[120px]
+          md:blur-[200px]
 
           pointer-events-none
           -z-10

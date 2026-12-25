@@ -64,7 +64,7 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="relative border-t-4 border-[#3a3456] mt-32 scroll-mt-24 bg-[#171625] text-[#f6efe2] font-mono overflow-hidden"
+      className="relative border-t-4 border-[#3a3456] mt-16 md:mt-32 scroll-mt-24 bg-[#171625] text-[#f6efe2] font-mono overflow-hidden"
       style={{ imageRendering: "pixelated" }}
     >
       {/* Single-hatching background layer */}
@@ -74,11 +74,11 @@ export default function Footer() {
         style={PIXEL_HATCH_BG}
       />
 
-      <div className="relative z-10 max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20">
+      <div className="relative z-10 max-w-screen-2xl mx-auto px-4 md:px-8 xl:px-12 py-12 md:py-20">
         {/* ========================================== */}
         {/* GAMIFIED CONTACT SECTION                   */}
         {/* ========================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-16 border-b-4 border-[#3a3456]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10 pb-12 md:pb-16 border-b-4 border-[#3a3456]">
           {/* LEFT COLUMN: Tactical Header & Status Info */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-8">
             <div>
@@ -138,7 +138,7 @@ export default function Footer() {
           <div className="lg:col-span-7">
             <div
               style={PIXEL_FRAME_STYLE}
-              className="relative bg-[#151324] p-6 sm:p-8"
+              className="relative bg-[#151324] p-4 md:p-8"
             >
               {/* Solid Pixel Top Bar */}
               <div className="h-2 mb-5 border-b-2 border-[#090811] bg-[#ffd166]" />
@@ -188,7 +188,7 @@ export default function Footer() {
                         required
                         placeholder="Your Name"
                         style={PIXEL_BTN_ONE_CUT}
-                        className="w-full px-4 py-3 bg-[#0e0c19] border-2 border-[#3a3456] text-[#f6efe2] placeholder-[#6f678a] text-sm focus:outline-none focus:border-[#ffd166] transition-colors"
+                        className="w-full min-h-[44px] px-4 py-3 bg-[#0e0c19] border-2 border-[#3a3456] text-[#f6efe2] placeholder-[#6f678a] text-base md:text-sm focus:outline-none focus:border-[#ffd166] transition-colors"
                       />
                     </div>
 
@@ -205,7 +205,7 @@ export default function Footer() {
                         required
                         placeholder="you@example.com"
                         style={PIXEL_BTN_TWO_CUT}
-                        className="w-full px-4 py-3 bg-[#0e0c19] border-2 border-[#3a3456] text-[#f6efe2] placeholder-[#6f678a] text-sm focus:outline-none focus:border-[#ffd166] transition-colors"
+                        className="w-full min-h-[44px] px-4 py-3 bg-[#0e0c19] border-2 border-[#3a3456] text-[#f6efe2] placeholder-[#6f678a] text-base md:text-sm focus:outline-none focus:border-[#ffd166] transition-colors"
                       />
                     </div>
                   </div>
@@ -223,16 +223,16 @@ export default function Footer() {
                       rows={5}
                       placeholder="Tell me about your project, mechanics, or inquiry..."
                       style={PIXEL_BTN_ONE_CUT}
-                      className="w-full px-4 py-3 bg-[#0e0c19] border-2 border-[#3a3456] text-[#f6efe2] placeholder-[#6f678a] text-sm focus:outline-none focus:border-[#ffd166] transition-colors resize-none"
+                      className="w-full px-4 py-3 bg-[#0e0c19] border-2 border-[#3a3456] text-[#f6efe2] placeholder-[#6f678a] text-base md:text-sm focus:outline-none focus:border-[#ffd166] transition-colors resize-none"
                     />
                   </div>
 
-                  <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+                  <span className="inline-block w-full md:w-auto filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
                     <button
                       type="submit"
                       disabled={isSubmitting}
                       style={PIXEL_BTN_TWO_CUT}
-                      className="group flex items-center justify-center gap-3 w-full sm:w-auto px-8 py-3.5 bg-[#ffd166] text-[#090811] text-xs font-bold uppercase tracking-wider hover:bg-[#ff9f68] active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      className="group flex min-h-[48px] items-center justify-center gap-3 w-full md:w-auto px-8 py-3.5 bg-[#ffd166] text-[#090811] text-xs font-bold uppercase tracking-wider hover:bg-[#ff9f68] active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
                     >
                       {isSubmitting ? (
                         <span className="flex items-center gap-2">
@@ -261,7 +261,7 @@ export default function Footer() {
         {/* ========================================== */}
         <div
           style={PIXEL_FRAME_STYLE}
-          className="relative mt-12 px-6 sm:px-8 py-6 bg-[#151324] flex flex-col sm:flex-row items-center justify-between gap-4"
+          className="relative mt-8 md:mt-12 px-4 md:px-8 py-5 md:py-6 bg-[#151324] flex flex-col sm:flex-row items-center justify-between gap-4"
         >
           <div className="text-center sm:text-left">
             <h3

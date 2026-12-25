@@ -12,25 +12,25 @@ const MarkdownComponents: Components = {
   /* -------------------------------- */
 
   h1: ({ children }) => (
-    <h1 className="mt-14 mb-8 text-5xl font-black text-white">
+    <h1 className="mt-10 md:mt-14 mb-5 md:mb-8 text-2xl md:text-5xl font-black text-white break-words">
       {children}
     </h1>
   ),
 
   h2: ({ children }) => (
-    <h2 className="mt-14 mb-6 border-b border-zinc-800 pb-3 text-4xl font-bold">
+    <h2 className="mt-10 md:mt-14 mb-4 md:mb-6 border-b border-zinc-800 pb-3 text-xl md:text-4xl font-bold break-words">
       {children}
     </h2>
   ),
 
   h3: ({ children }) => (
-    <h3 className="mt-10 mb-4 text-2xl font-bold text-cyan-300">
+    <h3 className="mt-8 md:mt-10 mb-3 md:mb-4 text-lg md:text-2xl font-bold text-cyan-300 break-words">
       {children}
     </h3>
   ),
 
   h4: ({ children }) => (
-    <h4 className="mt-8 mb-3 text-xl font-semibold text-white">
+    <h4 className="mt-6 md:mt-8 mb-2 md:mb-3 text-base md:text-xl font-semibold text-white break-words">
       {children}
     </h4>
   ),
@@ -66,7 +66,7 @@ const MarkdownComponents: Components = {
     }
 
     return (
-      <p className="my-6 text-lg leading-9 text-zinc-300">
+      <p className="my-4 md:my-6 text-base md:text-lg leading-7 md:leading-9 text-zinc-300 break-words">
         {children}
       </p>
     );
@@ -191,13 +191,13 @@ const MarkdownComponents: Components = {
   ),
 
   th: ({ children }) => (
-    <th className="p-4 text-left font-bold text-white">
+    <th className="px-3 py-2 md:p-4 text-left font-bold text-white whitespace-nowrap md:whitespace-normal">
       {children}
     </th>
   ),
 
   td: ({ children }) => (
-    <td className="p-4 text-zinc-300">
+    <td className="px-3 py-2 md:p-4 text-zinc-300">
       {children}
     </td>
   ),

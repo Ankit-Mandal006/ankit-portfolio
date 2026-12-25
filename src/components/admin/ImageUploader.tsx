@@ -64,6 +64,7 @@ export default function ImageUploader({
         type="file"
         accept="image/*"
         onChange={handleUpload}
+        className="w-full text-xs md:text-sm"
       />
 
       {uploading && (

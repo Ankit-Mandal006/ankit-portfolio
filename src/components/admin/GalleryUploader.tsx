@@ -81,6 +81,7 @@ export default function GalleryUploader({
         multiple
         accept="image/*"
         onChange={handleUpload}
+        className="w-full text-xs md:text-sm"
       />
 
       {uploading && (

@@ -31,13 +31,13 @@ export default function ResumePage() {
 
   return (
     <main
-      className="min-h-screen max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 pt-28 md:pt-36 pb-24 text-[#f6efe2] font-mono"
+      className="min-h-screen max-w-screen-2xl mx-auto px-4 md:px-8 xl:px-12 pt-24 md:pt-36 pb-16 md:pb-24 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
       
 
       {/* Top Pixel Header */}
-      <section className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-5">
+      <section className="mb-8 md:mb-10 flex flex-wrap items-end justify-between gap-3 md:gap-4 border-b-4 border-[#3a3456] pb-4 md:pb-5">
         <div className="min-w-0">
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166] flex items-center gap-2">
             <span className="inline-block w-2 h-2 bg-[#ffd166]" />
@@ -61,9 +61,9 @@ export default function ResumePage() {
       </section>
 
       {/* Action Controls */}
-      <div className="flex flex-wrap items-center gap-5 text-xs">
+      <div className="flex w-full md:w-auto flex-col md:flex-row flex-wrap items-stretch md:items-center gap-3 md:gap-5 text-xs">
         {/* Download Button (1-cut) */}
-        <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+        <span className="inline-block w-full md:w-auto filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
           <a
             href={resumeUrl}
             download="Resume.pdf"
@@ -71,6 +71,8 @@ export default function ResumePage() {
             className="
               px-6
               py-3.5
+              min-h-[48px]
+              md:min-h-0
               bg-[#ffd166]
               text-[#090811]
               font-bold
@@ -80,10 +82,11 @@ export default function ResumePage() {
               transition-colors
               flex
               items-center
+              justify-center
               gap-2.5
             "
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span className={`${pixelFont.className} text-[9px]`}>
               DOWNLOAD_PDF
             </span>
@@ -91,7 +94,7 @@ export default function ResumePage() {
         </span>
 
         {/* View in New Tab Button (2-cut) */}
-        <span className="inline-block filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+        <span className="inline-block w-full md:w-auto filter drop-shadow-[5px_5px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
           <a
             href={resumeUrl}
             target="_blank"
@@ -100,6 +103,8 @@ export default function ResumePage() {
             className="
               px-6
               py-3.5
+              min-h-[48px]
+              md:min-h-0
               bg-[#151324]
               border-2
               border-[#3a3456]
@@ -112,10 +117,11 @@ export default function ResumePage() {
               transition-colors
               flex
               items-center
+              justify-center
               gap-2.5
             "
           >
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-4 h-4 shrink-0" />
             <span className={`${pixelFont.className} text-[9px]`}>
               OPEN_FULLSCREEN
             </span>
@@ -126,14 +132,14 @@ export default function ResumePage() {
       {/* Embedded PDF View Window */}
       <section
         style={PIXEL_FRAME_STYLE}
-        className="mt-10 relative bg-[#151324] p-4 sm:p-6 group transition-transform duration-150"
+        className="mt-8 md:mt-10 relative bg-[#151324] p-3 md:p-6 group transition-transform duration-150"
       >
         {/* Solid Pixel Top Accent Bar */}
         <div className="h-2 w-full mb-4 border-b-2 border-[#090811] bg-[#ffd166]" />
 
         <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 border-2 border-[#2a2640] bg-[#0e0c19]">
-          <span className="text-[10px] sm:text-xs text-[#ffd166] tracking-widest flex items-center gap-2">
-            <FileText className="w-4 h-4" />
+          <span className="text-[10px] sm:text-xs text-[#ffd166] tracking-widest flex items-center gap-2 break-all">
+            <FileText className="w-4 h-4 shrink-0" />
             // PREVIEW_STREAM: RESUME.PDF
           </span>
           <span className="text-[9px] text-[#b8b0cc] border border-[#3a3456] bg-[#151324] px-2 py-0.5">
@@ -141,7 +147,11 @@ export default function ResumePage() {
           </span>
         </div>
 
-        <div className="mt-4 w-full h-[800px] bg-[#0e0c19] border-2 border-[#3a3456] overflow-hidden">
+        <p className="mt-3 md:hidden text-[11px] leading-relaxed text-[#b8b0cc]">
+          On mobile browsers, inline PDF preview may be limited. Use <strong className="text-[#ffd166]">OPEN_FULLSCREEN</strong> or <strong className="text-[#ffd166]">DOWNLOAD_PDF</strong> above for the best view.
+        </p>
+
+        <div className="mt-4 w-full h-[460px] md:h-[800px] bg-[#0e0c19] border-2 border-[#3a3456] overflow-hidden">
           <iframe
             src={`${resumeUrl}#toolbar=0`}
             title="Resume PDF"

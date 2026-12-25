@@ -32,7 +32,7 @@ export default function MarkdownEditor({
         value={value}
       />
 
-      <div data-color-mode="dark">
+      <div data-color-mode="dark" className="overflow-x-auto">
         <MDEditor
           value={value}
           onChange={(v) => setValue(v || "")}

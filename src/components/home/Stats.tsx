@@ -142,7 +142,7 @@ export default function Stats() {
   return (
     <section
       ref={sectionRef}
-      className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20 text-[#f6efe2] font-mono"
+      className="relative max-w-screen-2xl mx-auto px-0 md:px-8 xl:px-12 py-10 md:py-20 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
       {/* Pixel Header */}
@@ -161,7 +161,7 @@ export default function Stats() {
       </div>
 
       {/* 1x4 Horizontal Row on Desktop */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-7 pt-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 md:gap-7 pt-2">
         {STATS.map((stat, idx) => (
           <motion.div
             key={stat.id}
@@ -170,7 +170,7 @@ export default function Stats() {
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.25, delay: idx * 0.05 }}
             style={PIXEL_FRAME_STYLE}
-            className="group relative bg-[#151324] p-4 flex flex-col justify-between min-h-[290px] transition-transform duration-150 hover:-translate-y-1"
+            className="group relative bg-[#151324] p-4 flex flex-col justify-between min-h-0 md:min-h-[290px] transition-transform duration-150 hover:-translate-y-1"
           >
             {/* Solid Pixel Top Strip */}
             <div
@@ -208,7 +208,7 @@ export default function Stats() {
                       className="inline-block w-2 h-2 shrink-0"
                       style={{ backgroundColor: stat.color }}
                     />
-                    <span className="truncate">{perk}</span>
+                    <span className="break-words md:truncate">{perk}</span>
                   </li>
                 ))}
               </ul>

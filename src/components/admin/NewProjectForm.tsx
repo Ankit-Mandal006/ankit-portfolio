@@ -17,6 +17,9 @@ function SubmitButton() {
       type="submit"
       disabled={pending}
       className="
+        w-full
+        md:w-auto
+        min-h-[48px]
         px-8
         py-4
         rounded-xl
@@ -29,6 +32,7 @@ function SubmitButton() {
         transition-colors
         flex
         items-center
+        justify-center
         gap-2
       "
     >

@@ -35,7 +35,7 @@ export default function GlitchTitle({
       onClick={onClick}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
-      className="relative inline-block cursor-pointer select-none p-6 md:p-8 group"
+      className="relative inline-block max-w-full cursor-pointer select-none px-2 py-3 md:p-8 group"
     >
       <style jsx>{`
         /* Scan beam strictly contained inside text clipping mask */

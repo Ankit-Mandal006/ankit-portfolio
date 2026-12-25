@@ -181,9 +181,9 @@ export default function About() {
       {/* ========================= */}
       {/* SECTION CONTENT           */}
       {/* ========================= */}
-      <div className="relative z-10 max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20">
+      <div className="relative z-10 max-w-screen-2xl mx-auto px-4 md:px-8 xl:px-12 py-12 md:py-20">
         {/* PIXEL HEADER */}
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-4">
+        <div className="mb-8 md:mb-10 flex flex-wrap items-end justify-between gap-3 md:gap-4 border-b-4 border-[#3a3456] pb-4">
           <div>
             <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
               // OPERATOR_DOSSIER //
@@ -203,11 +203,11 @@ export default function About() {
         </div>
 
         {/* DOSSIER HEADER STRIP */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start mb-10 md:mb-14">
           {/* PIXEL PORTRAIT FRAME */}
           <div className="lg:col-span-4 flex flex-col items-center lg:items-start">
             <div
-              className="group relative w-full max-w-[300px] bg-[#151324] p-3 transition-transform duration-150 hover:-translate-y-1"
+              className="group relative w-full max-w-[240px] md:max-w-[300px] bg-[#151324] p-3 transition-transform duration-150 hover:-translate-y-1"
               style={PIXEL_FRAME_STYLE}
             >
               <div className="h-2 w-full mb-3 border-b-2 border-[#090811] bg-[#ffd166]" />
@@ -238,7 +238,7 @@ export default function About() {
           {/* NARRATIVE & DIAGNOSTIC BARS */}
           <div className="lg:col-span-8 space-y-7">
             <div
-              className="bg-[#151324] p-6 space-y-4"
+              className="bg-[#151324] p-4 md:p-6 space-y-4"
               style={PIXEL_FRAME_STYLE}
             >
               <div className="h-2 w-full border-b-2 border-[#090811] bg-[#ff7a6b]" />
@@ -277,9 +277,9 @@ export default function About() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                 {stats.map((stat) => (
                   <div key={stat.label} className="space-y-1.5">
-                    <div className="flex justify-between text-[10px] uppercase tracking-[0.16em] text-[#d8d1e6]">
-                      <span>{stat.label}</span>
-                      <span className="tabular-nums" style={{ color: stat.color }}>
+                    <div className="flex flex-wrap justify-between gap-1 text-[10px] uppercase tracking-[0.12em] md:tracking-[0.16em] text-[#d8d1e6]">
+                      <span className="min-w-0 break-words">{stat.label}</span>
+                      <span className="tabular-nums shrink-0" style={{ color: stat.color }}>
                         {stat.val}
                       </span>
                     </div>
@@ -292,12 +292,12 @@ export default function About() {
         </div>
 
         {/* 1X3 HIGHLIGHT PIXEL CARDS */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7 pt-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-7 pt-1">
           {highlights.map((item) => (
             <article
               key={item.code}
               style={PIXEL_FRAME_STYLE}
-              className="group relative bg-[#151324] p-4 flex flex-col justify-between min-h-[260px] transition-transform duration-150 hover:-translate-y-1"
+              className="group relative bg-[#151324] p-4 flex flex-col justify-between min-h-0 md:min-h-[260px] transition-transform duration-150 hover:-translate-y-1"
             >
               <div
                 className="h-2 w-full mb-3 border-b-2 border-[#090811]"

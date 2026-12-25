@@ -675,7 +675,7 @@ export default function GameArena({
             </div>
 
             {/* Top-Right: Planets Progress + Wave + Utility Icon Buttons */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-3">
               <div className="flex items-center gap-2.5 text-[10px] sm:text-xs font-bold pixel-text-shadow tabular-nums">
                 <span
                   className="inline-flex items-center gap-1 text-[#5ce6a0]"

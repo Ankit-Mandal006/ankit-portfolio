@@ -76,11 +76,11 @@ export default function Experience() {
 
   return (
     <section
-      className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20 text-[#f6efe2] font-mono"
+      className="relative max-w-screen-2xl mx-auto px-0 md:px-8 xl:px-12 py-10 md:py-20 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
       {/* Section Pixel Header */}
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-4">
+      <div className="mb-8 md:mb-12 flex flex-wrap items-end justify-between gap-3 md:gap-4 border-b-4 border-[#3a3456] pb-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
             // OPERATIONAL_HISTORY //
@@ -128,7 +128,7 @@ export default function Experience() {
                 {/* Pixel Experience Card */}
                 <article
                   style={PIXEL_FRAME_STYLE}
-                  className="group relative bg-[#151324] p-6 md:p-7 transition-transform duration-150 hover:-translate-y-1"
+                  className="group relative bg-[#151324] p-4 md:p-7 transition-transform duration-150 hover:-translate-y-1"
                 >
                   {/* Single-Color Pixel Top Bar */}
                   <div
@@ -183,9 +183,9 @@ export default function Experience() {
                   </div>
 
                   {/* Card Content Grid */}
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6 items-stretch">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 mt-5 md:mt-6 items-stretch">
                     {/* LEFT: Responsibilities & Tech Stack */}
-                    <div className="lg:col-span-7 flex flex-col justify-between min-h-[380px]">
+                    <div className="lg:col-span-7 flex flex-col justify-between min-h-0 md:min-h-[380px]">
                       <div className="border-l-4 border-[#3a3456] pl-4">
                         <p className="text-[9px] font-bold uppercase tracking-widest text-[#ffd166] mb-3">
                           [&gt;] KEY_RESPONSIBILITIES &amp; DELIVERABLES
@@ -208,7 +208,7 @@ export default function Experience() {
                       </div>
 
                       {/* Tech Stack Chips anchored further down with generous bottom padding */}
-                      <div className="mt-12 pt-5 pb-6 border-t-2 border-[#2a2640] flex flex-wrap gap-2.5">
+                      <div className="mt-6 pt-4 pb-2 md:mt-12 md:pt-5 md:pb-6 border-t-2 border-[#2a2640] flex flex-wrap gap-2 md:gap-2.5">
                         {exp.techStack.map((tech, i) => {
                           const chipCut =
                             i % 2 === 0 ? PIXEL_BTN_ONE_CUT : PIXEL_BTN_TWO_CUT;
@@ -242,7 +242,7 @@ export default function Experience() {
                         </div>
 
                         {/* PDF View Container */}
-                        <div className="relative w-full h-[250px] bg-zinc-900 border border-zinc-800 overflow-hidden group/pdf">
+                        <div className="relative w-full h-[220px] md:h-[250px] bg-zinc-900 border border-zinc-800 overflow-hidden group/pdf">
                           <iframe
                             src={`${exp.certificatePath}#toolbar=0&navpanes=0&scrollbar=0`}
                             title="Internship Certificate PDF"
@@ -251,9 +251,14 @@ export default function Experience() {
                           <div className="absolute inset-0 pointer-events-none border border-cyan-500/20 group-hover/pdf:border-cyan-400/50 transition-colors" />
                         </div>
 
+                        {/* Mobile hint */}
+                        <p className="mt-2 md:hidden text-[10px] text-[#b8b0cc]">
+                          Tap below to open the full PDF on mobile.
+                        </p>
+
                         {/* Action Button (alternating 1-cut / 2-cut) */}
-                        <div className="mt-3 pt-3 border-t border-zinc-900 flex justify-end">
-                          <span className="inline-block filter drop-shadow-[4px_4px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
+                        <div className="mt-3 pt-3 border-t border-zinc-900 flex md:justify-end">
+                          <span className="inline-block w-full md:w-auto filter drop-shadow-[4px_4px_0_#090811] transition-transform duration-150 hover:-translate-y-0.5">
                             <a
                               href={exp.certificatePath}
                               target="_blank"
@@ -264,7 +269,7 @@ export default function Experience() {
                                   : PIXEL_BTN_ONE_CUT),
                                 backgroundColor: accent,
                               }}
-                              className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-[#090811]"
+                              className="inline-flex min-h-[44px] md:min-h-0 w-full md:w-auto items-center justify-center gap-1.5 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-[#090811]"
                             >
                               <span>VIEW_FULL_PDF</span>
                               <ExternalLink className="w-3 h-3" />

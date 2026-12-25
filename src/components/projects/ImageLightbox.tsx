@@ -54,7 +54,8 @@ export default function ImageLightbox({
         flex
         items-center
         justify-center
-        p-8
+        p-2
+        md:p-8
       "
       onClick={onClose}
     >
@@ -65,10 +66,28 @@ export default function ImageLightbox({
           e.stopPropagation();
           onPrevious();
         }}
+        aria-label="Previous image"
         className="
           absolute
+          bottom-16
           left-6
-          text-5xl
+          md:bottom-auto
+          md:left-6
+          z-20
+          flex
+          h-12
+          w-12
+          md:h-auto
+          md:w-auto
+          items-center
+          justify-center
+          border-2
+          border-zinc-700
+          bg-zinc-950/90
+          md:border-0
+          md:bg-transparent
+          text-2xl
+          md:text-5xl
           text-white
           hover:text-cyan-300
           transition
@@ -80,7 +99,7 @@ export default function ImageLightbox({
       {/* Image */}
 
       <div
-        className="relative w-full max-w-7xl h-[85vh]"
+        className="relative w-full max-w-7xl h-[70vh] md:h-[85vh]"
         onClick={(e) => e.stopPropagation()}
       >
         <Image
@@ -99,10 +118,28 @@ export default function ImageLightbox({
           e.stopPropagation();
           onNext();
         }}
+        aria-label="Next image"
         className="
           absolute
+          bottom-16
           right-6
-          text-5xl
+          md:bottom-auto
+          md:right-6
+          z-20
+          flex
+          h-12
+          w-12
+          md:h-auto
+          md:w-auto
+          items-center
+          justify-center
+          border-2
+          border-zinc-700
+          bg-zinc-950/90
+          md:border-0
+          md:bg-transparent
+          text-2xl
+          md:text-5xl
           text-white
           hover:text-cyan-300
           transition
@@ -115,11 +152,28 @@ export default function ImageLightbox({
 
       <button
         onClick={onClose}
+        aria-label="Close lightbox"
         className="
           absolute
-          top-6
-          right-6
-          text-4xl
+          top-4
+          right-4
+          md:top-6
+          md:right-6
+          z-20
+          flex
+          h-11
+          w-11
+          md:h-auto
+          md:w-auto
+          items-center
+          justify-center
+          border-2
+          border-zinc-700
+          bg-zinc-950/90
+          md:border-0
+          md:bg-transparent
+          text-xl
+          md:text-4xl
           text-white
           hover:text-red-400
           transition
@@ -133,9 +187,11 @@ export default function ImageLightbox({
       <div
         className="
           absolute
-          bottom-6
+          bottom-5
+          md:bottom-6
           text-zinc-300
-          text-lg
+          text-sm
+          md:text-lg
         "
       >
         {currentIndex + 1} / {images.length}

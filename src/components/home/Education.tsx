@@ -71,11 +71,11 @@ export default function Education() {
 
   return (
     <section
-      className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 xl:px-12 py-20 text-[#f6efe2] font-mono"
+      className="relative max-w-screen-2xl mx-auto px-0 md:px-8 xl:px-12 py-10 md:py-20 text-[#f6efe2] font-mono"
       style={{ imageRendering: "pixelated" }}
     >
       {/* Section Pixel Header */}
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b-4 border-[#3a3456] pb-4">
+      <div className="mb-8 md:mb-12 flex flex-wrap items-end justify-between gap-3 md:gap-4 border-b-4 border-[#3a3456] pb-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.28em] text-[#ffd166]">
             // CAMPAIGN_HISTORY //
@@ -122,7 +122,7 @@ export default function Education() {
                 {/* Pixel Card */}
                 <article
                   style={PIXEL_FRAME_STYLE}
-                  className="group relative bg-[#151324] p-6 md:p-7 transition-transform duration-150 hover:-translate-y-1"
+                  className="group relative bg-[#151324] p-4 md:p-7 transition-transform duration-150 hover:-translate-y-1"
                 >
                   {/* Single-Color Pixel Top Bar */}
                   <div
@@ -169,7 +169,7 @@ export default function Education() {
                         style={
                           entry.useTwoCut ? PIXEL_BTN_TWO_CUT : PIXEL_BTN_ONE_CUT
                         }
-                        className="border-2 border-[#3a3456] bg-[#0e0c19] px-4 py-2.5 whitespace-nowrap"
+                        className="border-2 border-[#3a3456] bg-[#0e0c19] px-4 py-2.5 whitespace-normal md:whitespace-nowrap"
                       >
                         <span className="text-[8px] font-bold block text-[#9b92b5] uppercase tracking-widest">
                           {entry.badgeLabel}

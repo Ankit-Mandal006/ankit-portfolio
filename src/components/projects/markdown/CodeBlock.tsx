@@ -80,6 +80,8 @@ export default function CodeBlock({
           type="button"
           onClick={copyCode}
           className="
+            min-h-[40px]
+            min-w-[44px]
             rounded-md
             border
             border-zinc-700
